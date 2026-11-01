@@ -56,6 +56,9 @@ USA
   strutil     FindMatch()/gxfind_pattern() stay inside the given length,
               64-bit number conversions with too many digits, a bad
               radix and negative values. StringANCompare() digit runs.
+  parsers     gxIP32, gxMAC48 and CDate strings that are too long or
+              have extra groups, gxsHTML pages with "&#" at the start and
+              a closing script tag without an opening one.
 */
 // ----------------------------------------------------------- //
 #include "gxdlcode.h"
@@ -69,6 +72,10 @@ USA
 #include "gxstring.h"
 #include "membuf.h"
 #include "strutil.h"
+#include "gxip32.h"
+#include "gxmac48.h"
+#include "cdate.h"
+#include "gxshtml.h"
 #include "memblock.h"
 #if defined (__USE_GX_SSL_EXTENSIONS__)
 #include "gxssl.h"
@@ -273,6 +280,38 @@ int main()
     check(StringANCompare("1", "12", 1) < 0 && StringANCompare("12", "1", 1) > 0 &&
 	  StringANCompare("a2", "a10", 0) < 0 && StringANCompare("abc", "abc", 1) == 0,
 	  "strutil: StringANCompare() with digits to the end of a string");
+  }
+
+  // parsers
+  {
+    char sbuf[300];
+    memset(sbuf, '1', 299); sbuf[299] = 0;
+    gxIP32 ip(sbuf);
+    gxIP32 ip2("192.168.1.20");
+    check(ip2.c_str(sbuf) && strcmp(sbuf, "192.168.1.20") == 0, "parsers: gxIP32 of a long digit string and as before");
+    memset(sbuf, 'a', 299); sbuf[299] = 0;
+    gxMAC48 mac(sbuf);
+    gxMAC48 mac4("0060.B0F9.B895.1234.5678", '.', 4); // Extra groups
+    gxMAC48 mac2("00:60:B0:F9:B8:95");
+    check(strcmp(mac2.c_str(sbuf), "00:60:B0:F9:B8:95") == 0, "parsers: gxMAC48 with extra groups and as before");
+    gxMAC48 mac5("0060.B0F9.B895", '.', 4);
+    check(mac5 == mac2, "parsers: gxMAC48 four digit groups as before");
+    memset(sbuf, '1', 299); sbuf[299] = 0;
+    CDate d1(sbuf);
+    CDate d2("12/31/2026");
+    CDate d3("//");
+    check(d2.GetMonth() == 12 && d2.GetDay() == 31 && d2.GetYear() == 2026 && d3.GetYear() == 0,
+	  "parsers: CDate of a long string, empty groups, and as before");
+    const char *pages[] = { "&#12;", "</SCRIPT>", "</STYLE><b>", "<a href=x>&#", 0 };
+    int ok = 1;
+    for(int i = 0; pages[i]; i++) {
+      MemoryBuffer mb(pages[i], (unsigned)strlen(pages[i]));
+      gxsHTML html;
+      html.LoadMemoryBuffer(mb);
+      gxListNode<gxsScriptInfo> *sp = html.GetScriptList()->GetHead();
+      for(; sp; sp = sp->next) if(sp->data.script_length > 100) ok = 0;
+    }
+    check(ok, "parsers: gxsHTML tags at the start and closing tags without opening tags");
   }
 
   // base64
