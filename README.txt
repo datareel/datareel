@@ -269,7 +269,8 @@ headers, the security and gxStream/replication white papers, the port
 2073 protocol draft, and the AI-assisted development files (AGENTS.md,
 CLAUDE.md, GEMINI.md). No library code changed. See
 RELEASE_NOTES_6.4.2.txt. The shared library is built as
-libdatareel.so.6.4.2.
+libdatareel.so.6.4.2. RELEASE_NOTES.txt has the notes of every 6.x
+release in one file, newest first.
 
 VERSION 6.4.1
 -------------
