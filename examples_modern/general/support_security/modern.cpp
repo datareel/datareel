@@ -129,21 +129,23 @@ int main()
     fs::create_symlink(target, log, ec);
     if(!ec) {
       check(!append_log(log, "planted"), "logfile: symbolic link refused");
-      std::ifstream in(target);
       std::string first;
-      std::getline(in, first);
+      std::getline(std::ifstream(target) >> std::ws, first);  // Closed at once
       check(first == "do not change", "logfile: link target not changed");
-      fs::remove(log);
+      fs::remove(log, ec);
     }
     else {
       std::cout << "SKIP: logfile: cannot make a symbolic link here\n";
     }
     check(append_log(log, "user\nFAKE ENTRY"), "logfile: append");
-    std::ifstream in(log);
-    std::string all((std::istreambuf_iterator<char>(in)), {});
+    std::string all;
+    {
+      std::ifstream in(log);
+      all.assign(std::istreambuf_iterator<char>(in), {});
+    } // Closed before the remove: Windows cannot remove an open file
     check(all == "user\\nFAKE ENTRY\n", "logfile: line break escaped");
-    fs::remove(log);
-    fs::remove(target);
+    fs::remove(log, ec);                     // error_code: no exception
+    fs::remove(target, ec);
   }
 
   // thread
