@@ -5,7 +5,7 @@
 // C++ Source Code File Name: modern.cpp
 // C++ Standard: C++11 or later (built with each standard from C++11 to C++20)
 // Libraries: C++ standard library only
-// Platforms: Portable C++ (tested on Linux)
+// Platforms: POSIX (Linux, UNIX)
 // Legacy Program: examples_threads/deadlock_posix_testing/testprog.cpp
 // Produced By: DataReel Software Development Team
 // File Creation Date: 11/30/2026
