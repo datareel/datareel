@@ -46,6 +46,10 @@ it stops by canceling the thread blocked in accept(). Here:
 
 Usage: modern               (self test)
        modern PORT          (serve until Enter is pressed)
+
+Windows Schannel builds (the default) cannot make keys or certificates:
+put modern_server_key.pem and modern_server_cert.pem, made with openssl
+(CN localhost) or by a Linux run of this program, in the folder first.
 */
 // ----------------------------------------------------------- // 
 #include <atomic>

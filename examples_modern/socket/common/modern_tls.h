@@ -28,8 +28,10 @@ You should have received a copy of the GNU Lesser General Public
 License along with this library. If not, see
 <https://www.gnu.org/licenses/>.
  
-Shared TLS helpers for the modern socket examples (OpenSSL builds; a
-Schannel build cannot make keys, so give it files made with openssl).
+Shared TLS helpers for the modern socket examples. make_test_cert()
+needs an OpenSSL build; a Schannel build (the Windows default) cannot
+make keys, so give it the .pem files made with openssl (it uses files
+that are already there).
 
   make_test_cert() A 2048-bit RSA key and a self-signed certificate for
                    a local test, made with gxSSL (the files are only

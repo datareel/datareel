@@ -567,7 +567,7 @@
 <span class="cm">// --------- End of File --------- //</span>
 <span class="cm">// ------------------------------- //</span>
 </pre></details></section>
-<section><h3>Modern C++ (C++20)</h3><details class="ct-file" open><summary><code>examples_modern/general/support_security/modern.cpp</code> <span class="ct-lines">141 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &lt;charconv&gt;</span>
+<section><h3>Modern C++ (C++20)</h3><details class="ct-file" open><summary><code>examples_modern/general/support_security/modern.cpp</code> <span class="ct-lines">143 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &lt;charconv&gt;</span>
 <span class="pp">#include &lt;chrono&gt;</span>
 <span class="pp">#include &lt;filesystem&gt;</span>
 <span class="pp">#include &lt;fstream&gt;</span>
@@ -647,21 +647,23 @@
     fs::create_symlink(target, log, ec);
     <span class="kw">if</span>(!ec) {
       check(!append_log(log, <span class="st">&quot;planted&quot;</span>), <span class="st">&quot;logfile: symbolic link refused&quot;</span>);
-      <span class="sd">std</span>::ifstream in(target);
       <span class="sd">std</span>::string first;
-      <span class="sd">std</span>::getline(in, first);
+      <span class="sd">std</span>::getline(<span class="sd">std</span>::ifstream(target) &gt;&gt; <span class="sd">std</span>::ws, first);  <span class="cm">// Closed at once</span>
       check(first == <span class="st">&quot;do not change&quot;</span>, <span class="st">&quot;logfile: link target not changed&quot;</span>);
-      fs::remove(log);
+      fs::remove(log, ec);
     }
     <span class="kw">else</span> {
       <span class="sd">std</span>::cout &lt;&lt; <span class="st">&quot;SKIP: logfile: cannot make a symbolic link here\n&quot;</span>;
     }
     check(append_log(log, <span class="st">&quot;user\nFAKE ENTRY&quot;</span>), <span class="st">&quot;logfile: append&quot;</span>);
-    <span class="sd">std</span>::ifstream in(log);
-    <span class="sd">std</span>::string all((<span class="sd">std</span>::istreambuf_iterator&lt;<span class="kw">char</span>&gt;(in)), {});
+    <span class="sd">std</span>::string all;
+    {
+      <span class="sd">std</span>::ifstream in(log);
+      all.assign(<span class="sd">std</span>::istreambuf_iterator&lt;<span class="kw">char</span>&gt;(in), {});
+    } <span class="cm">// Closed before the remove: Windows cannot remove an open file</span>
     check(all == <span class="st">&quot;user\\nFAKE ENTRY\n&quot;</span>, <span class="st">&quot;logfile: line break escaped&quot;</span>);
-    fs::remove(log);
-    fs::remove(target);
+    fs::remove(log, ec);                     <span class="cm">// error_code: no exception</span>
+    fs::remove(target, ec);
   }
 
   <span class="cm">// thread</span>

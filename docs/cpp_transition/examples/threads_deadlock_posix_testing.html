@@ -27,7 +27,7 @@
 <main class="dr-main">
 <p class="ct-crumbs"><a href="../examples.html">Examples</a> &rsaquo; Thread Examples</p>
 <h1>threads_deadlock_posix_testing</h1>
-<div class="ct-badges"><span class="ct-badge ct-std">C++11 or later</span><span class="ct-badge">C++ standard library only</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
+<div class="ct-badges"><span class="ct-badge ct-std">C++11 or later</span><span class="ct-badge">C++ standard library only</span><span class="ct-badge">POSIX (Linux, UNIX)</span></div>
 <p class="ct-small">Legacy: <code>examples_threads/deadlock_posix_testing/testprog.cpp</code> &middot; Modern: <code>examples_modern/threads/deadlock_posix_testing/modern.cpp</code></p>
 <div class="ct-desc"><p>Modern equivalent of the POSIX robust mutex test. std::mutex has no robust (owner died) mode, so a robust mutex stays a POSIX object, but it can be wrapped in a small RAII class with the standard Lockable interface (lock, unlock, try_lock). std::lock_guard then works with it, and EOWNERDEAD is handled in one place.</p>
 <p>Linux and other POSIX systems only (pthread_mutex_consistent is POSIX 2008; the legacy program used the older _np names).</p></div>
@@ -253,12 +253,12 @@ g++ -std=c++11 -pthread -o threads_deadlock_posix_testing examples_modern/thread
 <pre class="dr-code">Test number 1
 Thread 0 accessing shared resource
 Thread 1 accessing shared resource
-In thread 3 mutex owner is dead, took ownership
 Thread 3 accessing shared resource
 Thread 4 accessing shared resource
 Final value = 4
 
 Test number 2
+In thread 0 mutex owner is dead, took ownership
 Thread 0 accessing shared resource
 Thread 1 accessing shared resource
 In thread 3 mutex owner is dead, took ownership

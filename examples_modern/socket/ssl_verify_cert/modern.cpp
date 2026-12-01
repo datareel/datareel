@@ -38,6 +38,10 @@ closed by an RAII guard. With no arguments it checks a local test
 server twice: once with the test certificate as the CA (good) and once
 with an unrelated certificate as the CA (refused); with "HOST [PORT [CA_FILE]]" it
 checks a real server.
+
+Windows Schannel builds (the default) cannot make keys or certificates:
+put modern_test_*.pem and modern_other_*.pem, made with openssl
+(CN localhost) or by a Linux run of this program, in the folder first.
 */
 // ----------------------------------------------------------- // 
 #include <cstdlib>

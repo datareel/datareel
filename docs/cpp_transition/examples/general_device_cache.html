@@ -307,9 +307,9 @@ cmake --build build-modern --target general_device_cache
 g++ -std=c++17 -pthread -o general_device_cache examples_modern/general/device_cache/modern.cpp</pre>
 <h2 id="output">Output of the modern program</h2>
 <p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">Buffered copy: 1048576 bytes in 348 us
-rdbuf() copy:  1048576 bytes in 712 us
-copy_file():   1048576 bytes in 2711 us
+<pre class="dr-code">Buffered copy: 1048576 bytes in 338 us
+rdbuf() copy:  1048576 bytes in 1425 us
+copy_file():   1048576 bytes in 40867 us
 The copies match in size
 </pre>
 

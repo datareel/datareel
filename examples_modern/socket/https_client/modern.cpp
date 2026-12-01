@@ -37,6 +37,10 @@ std::string. With no arguments the example makes a self-signed test
 certificate and runs a TLS server on 127.0.0.1 (TlsServer in
 ../common/modern_tls.h, a std::jthread); with "URL [CA_FILE]" it
 fetches a real page (CA_FILE defaults to the system bundle).
+
+Windows Schannel builds (the default) cannot make keys or certificates:
+put modern_test_key.pem and modern_test_cert.pem, made with openssl
+(CN localhost) or by a Linux run of this program, in the folder first.
 */
 // ----------------------------------------------------------- // 
 #include <iostream>

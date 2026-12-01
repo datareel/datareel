@@ -85,6 +85,7 @@
 <li><b>right_child belongs to the B-tree.</b> It is a child node address, not a place for the object address: put the object address in the key data (see <a href="examples/database_pod.html">database_pod</a>).</li>
 <li><b>BtreeNode holds order-1 keys.</b> <code>InsertDatabaseKey()</code> does not check: test <code>IsFull()</code> first (see <a href="examples/database_btree_node.html">database_btree_node</a>).</li>
 <li><b>Raw structs on disk.</b> Anything written with <code>Write(&amp;rec, sizeof rec)</code> must be trivially copyable and keep its size: say so with <code>static_assert(std::is_trivially_copyable_v&lt;Record&gt;)</code> and <code>static_assert(sizeof(Record) == N)</code>, and pad explicitly.</li>
+<li><b>windows.h and std::min.</b> The DataReel headers include <code>windows.h</code> on Windows, whose <code>min</code> and <code>max</code> macros break <code>std::min(a, b)</code> and <code>std::numeric_limits&lt;T&gt;::max()</code>. Define <code>NOMINMAX</code> for the whole program (the examples' CMakeLists.txt does), or write <code>(std::min)(a, b)</code>.</li>
 <li><b>Unicode conversion.</b> <code>std::codecvt</code> and <code>std::wstring_convert</code> are deprecated since C++17; keep UTF-8 in <code>std::string</code> and convert at the platform boundary.</li>
 <li><b>Networking is still not standard.</b> Keep gxSocket and gxSSL (or DataReel 7). Do not trade a checked DataReel parser for an unchecked hand-written one: the modern parser examples were fuzzed, and the fuzzer found a bounds bug in the first version of one of them.</li>
 </ul>
@@ -95,7 +96,7 @@
 cmake --build build-modern -j
 cmake -S examples_modern -B build-modern17 -DCMAKE_CXX_STANDARD=17   # the C++17 subset</pre>
 <p>Add <code>-DDATAREEL7_FEATURES_DIR=/path/to/datareel-7.4</code> (7.4 or later) for the vector index, vector client and replication examples. <code>examples_modern/run_modern_tests.sh [DATAREEL7_DIR]</code> builds every example with each standard from its minimum to C++20 (C++11 and C++14 directly with the compiler, C++17 and C++20 with CMake) and runs every C++20 program as a self test. Standard-library-only examples also build alone, for example <code>g++ -std=c++11 -pthread examples_modern/threads/condition/modern.cpp</code>.</p>
-<p>Tested on 11/30/2026 on RHEL 10.3 with GCC 14.4 and OpenSSL 3.5, with the DataReel 7.5 source tree for the 7.x features. Windows builds were not run for this guide; programs marked POSIX use Linux or UNIX calls.</p>
+<p>Tested on 11/30/2026 on RHEL 10.3 with GCC 14.4 and OpenSSL 3.5, with the DataReel 7.5 source tree for the 7.x features. On Windows 11 with Visual Studio 2026 (Schannel) the 6.4.3 library builds with C++17 and C++20, and the 69 examples that are not marked POSIX and do not need the 7.x features build with C++20 and pass (the three TLS examples with .pem files made with openssl, since Schannel cannot make keys). Programs marked POSIX use Linux or UNIX calls.</p>
 
 </main>
 <footer class="dr-footer">DataReel 6.4.3 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>

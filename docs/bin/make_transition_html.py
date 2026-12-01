@@ -440,7 +440,7 @@ GUIDE_TEXT = """<h1>DataReel 6.4 C++ Transition Guide</h1>
 cmake --build build-modern -j
 cmake -S examples_modern -B build-modern17 -DCMAKE_CXX_STANDARD=17   # the C++17 subset</pre>
 <p>Add <code>-DDATAREEL7_FEATURES_DIR=/path/to/datareel-7.4</code> (7.4 or later) for the vector index, vector client and replication examples. <code>examples_modern/run_modern_tests.sh [DATAREEL7_DIR]</code> builds every example with each standard from its minimum to C++20 (C++11 and C++14 directly with the compiler, C++17 and C++20 with CMake) and runs every C++20 program as a self test. Standard-library-only examples also build alone, for example <code>g++ -std=c++11 -pthread examples_modern/threads/condition/modern.cpp</code>.</p>
-<p>Tested on 11/30/2026 on RHEL 10.3 with GCC 14.4 and OpenSSL 3.5, with the DataReel 7.5 source tree for the 7.x features. On Windows 11 with Visual Studio 2026 the 6.4.3 library builds with C++17 and C++20, and the examples not marked POSIX build with C++20; programs marked POSIX use Linux or UNIX calls.</p>
+<p>Tested on 11/30/2026 on RHEL 10.3 with GCC 14.4 and OpenSSL 3.5, with the DataReel 7.5 source tree for the 7.x features. On Windows 11 with Visual Studio 2026 (Schannel) the 6.4.3 library builds with C++17 and C++20, and the 69 examples that are not marked POSIX and do not need the 7.x features build with C++20 and pass (the three TLS examples with .pem files made with openssl, since Schannel cannot make keys). Programs marked POSIX use Linux or UNIX calls.</p>
 """
 
 

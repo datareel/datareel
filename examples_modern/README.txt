@@ -63,7 +63,12 @@ runs every C++20 program in build-modern/run with a time limit and
 prints PASS or FAIL for each. With a 7.x source tree and the openssl
 program it also runs the replication self test with throwaway
 certificates. 11/30/2026 on RHEL 10.3 (GCC 14.4, OpenSSL 3.5.9) with
-the DataReel 7.5 tree: 108 passed, 0 failed. Windows was not tested.
+the DataReel 7.5 tree: 108 passed, 0 failed. Windows 11, Visual Studio
+2026, Schannel, C++20: the 69 examples not marked POSIX (or needing
+the 7.x features) build, and all 69 run and pass; https_client,
+ssl_server and ssl_verify_cert need their .pem files made with openssl
+first (Schannel cannot make keys), and the programs need NOMINMAX
+(set by CMakeLists.txt) because windows.h defines min and max.
 
 After an example changes, regenerate the guide's pages:
   python3 docs/bin/make_transition_html.py build-modern/run
