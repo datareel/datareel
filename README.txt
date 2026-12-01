@@ -1,4 +1,4 @@
-DataReel 6.4.2 Readme File
+DataReel 6.4.3 Readme File
 DataReel Copyright (c) 2001-2026 DataReel Software Development
 
 https://datareel.com
@@ -268,6 +268,16 @@ and replication on the IANA-registered port 2073 (gxs-data-port).
 docs/rfc/draft-gaer-datareel-gxstream-00.txt is the protocol's
 specification, an Internet-Draft for the Independent Submission stream
 that covers DataReel 7.4 and the 6.x legacy transports.
+
+VERSION 6.4.3
+-------------
+DataReel 6.4.3, 11/30/2026, is a bug-fix release of 6.4.2: the library
+builds with C++20 (UString stream input no longer uses the
+operator>>(istream &, char *) C++20 removed), and the C++ transition
+guide (docs/cpp_transition) shows every example program side by side
+with a modern C++11, C++17 or C++20 equivalent in examples_modern. See
+RELEASE_NOTES_6.4.3.txt. The shared library is built as
+libdatareel.so.6.4.3.
 
 VERSION 6.4.2
 -------------

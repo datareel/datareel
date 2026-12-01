@@ -27,7 +27,7 @@
 <main class="dr-main">
 <p class="ct-crumbs"><a href="../examples.html">Examples</a> &rsaquo; Socket Examples</p>
 <h1>socket_vector_client</h1>
-<div class="ct-badges"><span class="ct-badge ct-std">C++20 or later</span><span class="ct-badge">DataReel 6.4.2 built with the 7.x features (DATAREEL7_FEATURES_DIR)</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
+<div class="ct-badges"><span class="ct-badge ct-std">C++20 or later</span><span class="ct-badge">DataReel 6.4.3 built with the 7.x features (DATAREEL7_FEATURES_DIR)</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
 <p class="ct-small">Legacy: <code>examples_socket/vector_client/testprog.cpp</code> &middot; Modern: <code>examples_modern/socket/vector_client/modern.cpp</code></p>
 <div class="ct-desc"><p>Modern equivalent of the vector client example: VECTOR_INFO and VECTOR_SEARCH on a DataReel 7.x object server over mutual TLS (gxv7ObjectClient, dr7features.h). The connection settings are one struct filled from the command line with designated initializers (C++20), the client is closed by an RAII guard, the query is a std::vector&lt;float&gt; passed as a std::span, and the results are printed with a range-for over std::span(results).first(count).</p>
 <p>It needs a running 7.x object server and certificates, as the legacy example does (see examples_socket/vector_client/run_vector_client.sh): modern HOST PORT SERVER_NAME CERT KEY CA DB_NAME With no arguments it prints the usage and exits 0.</p></div>
@@ -36,7 +36,7 @@
 <p class="ct-small">From the <a href="../index.html#map">transition tables</a>.</p>
 <h2 id="source">Side by side</h2>
 <div class="ct-grid">
-<section><h3>DataReel 6.4.2 (legacy)</h3><details class="ct-file" open><summary><code>examples_socket/vector_client/testprog.cpp</code> <span class="ct-lines">171 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
+<section><h3>DataReel 6.4 (legacy)</h3><details class="ct-file" open><summary><code>examples_socket/vector_client/testprog.cpp</code> <span class="ct-lines">171 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
 
 <span class="pp">#include &lt;stdio.h&gt;</span>
 <span class="pp">#include &lt;stdlib.h&gt;</span>
@@ -274,6 +274,6 @@ cmake --build build-modern --target socket_vector_client
 <nav class="ct-pager"><a href="socket_telnet_client.html">&larr; socket_telnet_client</a><span></span></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.2 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.3 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

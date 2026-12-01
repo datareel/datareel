@@ -27,7 +27,7 @@
 <main class="dr-main">
 <p class="ct-crumbs"><a href="../examples.html">Examples</a> &rsaquo; Database Examples</p>
 <h1>database_fuzz_gen_seeds</h1>
-<div class="ct-badges"><span class="ct-badge ct-std">C++20 or later</span><span class="ct-badge">DataReel 6.4.2</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
+<div class="ct-badges"><span class="ct-badge ct-std">C++20 or later</span><span class="ct-badge">DataReel 6.4.3</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
 <p class="ct-small">Legacy: <code>examples_database/fuzz/gen_seeds.cpp</code> &middot; Modern: <code>examples_modern/database/fuzz/gen_seeds.cpp</code></p>
 <div class="ct-desc"><p>Modern equivalent of the seed file generator for the database fuzz targets: a data file, an index and a journal with two committed batches, copied into gxd/, btx/ and jnl/ folders. The legacy program is already mostly C++17 (std::filesystem); this one also uses a C++20 std::format_to_n into a std::array record instead of snprintf, a std::filesystem::path built with operator/, a key class with safe copies, and an RAII guard that commits a batch or rolls it back.</p>
 <p>Usage: gen_seeds [DIR]   (default: modern_seeds)</p></div>
@@ -36,7 +36,7 @@
 <p class="ct-small">From the <a href="../index.html#map">transition tables</a>.</p>
 <h2 id="source">Side by side</h2>
 <div class="ct-grid">
-<section><h3>DataReel 6.4.2 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/fuzz/gen_seeds.cpp</code> <span class="ct-lines">70 lines</span></summary><pre class="dr-code ct-code"><span class="cm">// gen_seeds.cpp - seed files for fuzz_db: a small data file, its index</span>
+<section><h3>DataReel 6.4 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/fuzz/gen_seeds.cpp</code> <span class="ct-lines">70 lines</span></summary><pre class="dr-code ct-code"><span class="cm">// gen_seeds.cpp - seed files for fuzz_db: a small data file, its index</span>
 <span class="cm">// and a journal holding two committed transactions (copied before the</span>
 <span class="cm">// journal is checkpointed). Usage: gen_seeds DIR</span>
 <span class="pp">#include &quot;gxdlcode.h&quot;</span>
@@ -213,6 +213,6 @@ cmake --build build-modern --target database_fuzz_gen_seeds
 <nav class="ct-pager"><a href="database_fuzz_fuzz_db.html">&larr; database_fuzz_fuzz_db</a><a href="database_infohog.html">database_infohog &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.2 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.3 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

@@ -4,7 +4,7 @@
 // ----------------------------------------------------------- // 
 // C++ Source Code File Name: fuzz_db.cpp
 // C++ Standard: C++20 or later (built with each standard from C++20 to C++20)
-// Libraries: DataReel 6.4.2
+// Libraries: DataReel 6.4.3
 // Platforms: Portable C++ (tested on Linux)
 // Legacy Program: examples_database/fuzz/fuzz_db.cpp
 // Produced By: DataReel Software Development Team
@@ -38,7 +38,7 @@ read into a std::vector sized from ObjectLength() and capped, checksums
 are read, and the walk is bounded. Each run must end with an error
 code or good data.
 
-Build as a libFuzzer target (clang, with the 6.4.2 library):
+Build as a libFuzzer target (clang, with the 6.4.3 library):
   clang++ -std=c++20 -fsanitize=fuzzer,address,undefined \
           -DMODERN_LIBFUZZER fuzz_db.cpp ... -ldatareel
 Without -DMODERN_LIBFUZZER it builds a main() that makes a good

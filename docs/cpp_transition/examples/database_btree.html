@@ -27,7 +27,7 @@
 <main class="dr-main">
 <p class="ct-crumbs"><a href="../examples.html">Examples</a> &rsaquo; Database Examples</p>
 <h1>database_btree</h1>
-<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.2</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
+<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.3</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
 <p class="ct-small">Legacy: <code>examples_database/btree/testprog.cpp</code> &middot; Modern: <code>examples_modern/database/btree/modern.cpp</code></p>
 <div class="ct-desc"><p>Modern equivalent of the gxBtree test. The B-tree index file stays a gxBtree (std::map is an in-memory tree with no file format), and the modern C++ goes into the key class and the code around it:</p>
 <ul><li>The key is a std::array&lt;char, 64&gt; with std::string_view access, so there are no strncpy() calls to get wrong.</li><li>DatabaseKeyB keeps a pointer to the derived class&#x27;s key bytes, so a copy made by the default copy constructor would point into the other object. The key class defines its copy operations (the rule of three) to point at its own bytes.</li><li>The keys are a std::vector&lt;std::string_view&gt; from an initializer list instead of 104 named char * variables, and the checks are range-for loops.</li><li>The same keys in a std::set show what the standard library gives for an in-memory index, and both are compared in sort order.</li></ul></div>
@@ -36,7 +36,7 @@
 <p class="ct-small">From the <a href="../index.html#map">transition tables</a>.</p>
 <h2 id="source">Side by side</h2>
 <div class="ct-grid">
-<section><h3>DataReel 6.4.2 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/btree/testprog.cpp</code> <span class="ct-lines">461 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
+<section><h3>DataReel 6.4 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/btree/testprog.cpp</code> <span class="ct-lines">461 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
 
 <span class="pp">#if defined (__USE_ANSI_CPP__) // Use the ANSI Standard C++ library</span>
 <span class="pp">#include &lt;iostream&gt;</span>
@@ -653,6 +653,6 @@ Walking backward: ZEBRA WOMBAT WOLFHOUND WOLF WHALE ...
 <nav class="ct-pager"><a href="general_xml_parser.html">&larr; general_xml_parser</a><a href="database_btree_cached.html">database_btree_cached &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.2 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.3 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

@@ -27,7 +27,7 @@
 <main class="dr-main">
 <p class="ct-crumbs"><a href="../examples.html">Examples</a> &rsaquo; Socket Examples</p>
 <h1>socket_http_server</h1>
-<div class="ct-badges"><span class="ct-badge ct-std">C++20 or later</span><span class="ct-badge">DataReel 6.4.2</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
+<div class="ct-badges"><span class="ct-badge ct-std">C++20 or later</span><span class="ct-badge">DataReel 6.4.3</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
 <p class="ct-small">Legacy: <code>examples_socket/http_server/httpserv.cpp</code>, <code>examples_socket/http_server/server.cpp</code> &middot; Modern: <code>examples_modern/socket/http_server/modern.cpp</code></p>
 <div class="ct-desc"><p>Modern equivalent of the multi-threaded HTTP server framework. The request line is parsed with std::string_view (method, path, version) with no copies and no fixed buffers; the documents are a std::unordered_map from path to body; the response is built with C++20 std::format. Each connection is handled by a std::jthread, the acceptor checks a std::stop_token between select() timeouts, and the server stops when the object is destroyed. main() runs a few requests against it with a plain gxSocket client and checks the status codes.</p></div>
 <h2 id="calls">Legacy calls in this program</h2>
@@ -35,7 +35,7 @@
 <p class="ct-small">From the <a href="../index.html#map">transition tables</a>.</p>
 <h2 id="source">Side by side</h2>
 <div class="ct-grid">
-<section><h3>DataReel 6.4.2 (legacy)</h3><details class="ct-file" open><summary><code>examples_socket/http_server/httpserv.cpp</code> <span class="ct-lines">269 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
+<section><h3>DataReel 6.4 (legacy)</h3><details class="ct-file" open><summary><code>examples_socket/http_server/httpserv.cpp</code> <span class="ct-lines">269 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
 
 <span class="pp">#if defined (__USE_ANSI_CPP__) // Use the ANSI Standard C++ library</span>
 <span class="pp">#include &lt;iostream&gt;</span>
@@ -804,6 +804,6 @@ PASS garbage -&gt; HTTP/1.0 400 Bad Request
 <nav class="ct-pager"><a href="socket_http_client.html">&larr; socket_http_client</a><a href="socket_https_client.html">socket_https_client &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.2 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.3 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

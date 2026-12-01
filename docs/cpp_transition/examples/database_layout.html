@@ -27,7 +27,7 @@
 <main class="dr-main">
 <p class="ct-crumbs"><a href="../examples.html">Examples</a> &rsaquo; Database Examples</p>
 <h1>database_layout</h1>
-<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.2</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
+<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.3</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
 <p class="ct-small">Legacy: <code>examples_database/layout/testprog.cpp</code> &middot; Modern: <code>examples_modern/database/layout/modern.cpp</code></p>
 <div class="ct-desc"><p>Modern equivalent of the 6.4 on-disk layout test. Files made by this build open; a file that is not a database file, and a database file cut short, are refused with an error code. The modern parts: files are read and written as std::vector&lt;unsigned char&gt; with &lt;fstream&gt;, file sizes come from std::filesystem::file_size, the error code of each case is compared in a table of {file, expected error} rows walked with a structured binding, and the size of FAU_t is checked at compile time against the engine the library was built with, which is the property the legacy test protects (the 32-bit and 64-bit engines and native integer types change the header layout).</p></div>
 <h2 id="calls">Legacy calls in this program</h2>
@@ -35,7 +35,7 @@
 <p class="ct-small">From the <a href="../index.html#map">transition tables</a>.</p>
 <h2 id="source">Side by side</h2>
 <div class="ct-grid">
-<section><h3>DataReel 6.4.2 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/layout/testprog.cpp</code> <span class="ct-lines">224 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
+<section><h3>DataReel 6.4 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/layout/testprog.cpp</code> <span class="ct-lines">224 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
 
 <span class="pp">#include &lt;stdio.h&gt;</span>
 <span class="pp">#include &lt;string.h&gt;</span>
@@ -361,6 +361,6 @@ PASS modern_short.gxd refused: Database exception: Error reading from file
 <nav class="ct-pager"><a href="database_journal_salt.html">&larr; database_journal_salt</a><a href="database_pod.html">database_pod &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.2 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.3 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

@@ -27,7 +27,7 @@
 <main class="dr-main">
 <p class="ct-crumbs"><a href="../examples.html">Examples</a> &rsaquo; Database Examples</p>
 <h1>database_reclaim</h1>
-<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.2</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
+<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.3</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
 <p class="ct-small">Legacy: <code>examples_database/reclaim/testprog.cpp</code> &middot; Modern: <code>examples_modern/database/reclaim/modern.cpp</code></p>
 <div class="ct-desc"><p>Modern equivalent of the reclaim test (best fit and first fit reuse of freed blocks). The legacy program already uses std::string; this one also uses C++17: a structured binding over a std::array of the two methods, std::filesystem::path for the file names, a struct returned from a function instead of two out-parameters, and std::string(n, c) buffers checked with ==.</p></div>
 <h2 id="calls">Legacy calls in this program</h2>
@@ -35,7 +35,7 @@
 <p class="ct-small">From the <a href="../index.html#map">transition tables</a>.</p>
 <h2 id="source">Side by side</h2>
 <div class="ct-grid">
-<section><h3>DataReel 6.4.2 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/reclaim/testprog.cpp</code> <span class="ct-lines">57 lines</span></summary><pre class="dr-code ct-code"><span class="cm">// testprog.cpp (examples_database/reclaim) - 11/16/2026: DataReel 6.x port of the 7.4 tests/reclaim_test.cpp.</span>
+<section><h3>DataReel 6.4 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/reclaim/testprog.cpp</code> <span class="ct-lines">57 lines</span></summary><pre class="dr-code ct-code"><span class="cm">// testprog.cpp (examples_database/reclaim) - 11/16/2026: DataReel 6.x port of the 7.4 tests/reclaim_test.cpp.</span>
 <span class="cm">// ReclaimBestFit() reused only exact fits: its best fit so far started at 0 unused bytes, so no bigger free block</span>
 <span class="cm">// was ever taken and the file grew. Checks, for both methods, that a freed bigger block is reused for a smaller</span>
 <span class="cm">// object (the file does not grow), that best fit takes the smallest block that fits among several, that the split</span>
@@ -193,6 +193,6 @@ PASS first fit: the reused block reads back
 <nav class="ct-pager"><a href="database_pod.html">&larr; database_pod</a><a href="database_replication_6x.html">database_replication_6x &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.2 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.3 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Generated from RELEASE_NOTES_6.4.3.txt by docs/bin/txt2html.py -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="datareel-docs-modern">
+<title>DataReel 6.4.3 Release Notes</title>
+<link rel="stylesheet" href="css/datareel.css">
+<link rel="icon" href="images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="images/datareel_icon_192.png">
+<link rel="apple-touch-icon" href="images/datareel_icon_apple_touch.png">
+<script src="js/datareel.js"></script>
+</head>
+<body class="dr-doc">
+<header class="dr-header">
+  <a class="dr-brand" href="index.html"><img class="dr-logo-light" src="images/datareel_logo.svg" alt="DataReel" width="173" height="48"><img class="dr-logo-dark" src="images/datareel_logo_dark.svg" alt="DataReel" width="173" height="48"><span>C++ Toolkit Documentation</span></a>
+  <nav class="dr-nav" aria-label="Documentation sections"><a href="index.html">Readme</a><a href="classes/classes.htm">Library</a><a href="examples/examples.htm">Examples</a><a href="utils/utils.htm">Utilities</a><a href="drcm.html">Cluster Manager</a><a href="code_review_fixes.html">Code Review</a></nav>
+</header>
+<main class="dr-main">
+<h1>DataReel 6.4.3 Release Notes</h1>
+<div class="dr-toc-title">Contents</div>
+<p class="dr-toc"><a href="#Changes">Changes</a><br>
+<a href="#Upgrading">Upgrading</a></p>
+<p>DataReel 6.4.3 is a bug-fix release of the 6.4 legacy line: the library builds with C++20, and a C++ transition guide shows every example program side by side with a modern C++11, C++17 or C++20 equivalent. The API, the database file format and the gxStream wire format are those of 6.4.2, and everything in <a href="release_notes_6_4_2.html">RELEASE_NOTES_6.4.2.txt</a> is included. Version 6 is the legacy line: it gets bug fixes and security updates, but no new features. The shared library (Linux makefiles) is built as libdatareel.so.6.4.3.</p>
+<h2 id="Changes">Changes</h2>
+<ul>
+<li>C++20 build: C++20 (P0487R1) removed operator&gt;&gt;(std::istream &amp;, char *), which the UString and UStringw stream input operators used, so the library did not compile with -std=c++20 (src/ustring.cpp). They now read into a 255 byte array. setw() still limits a read to 254 characters, and the behavior is the same with C++17 and C++20. The CMake build still defaults to C++17; set CMAKE_CXX_STANDARD=20 to build the library with C++20.</li>
+<li>C++ transition guide: <a href="cpp_transition/index.html">docs/cpp_transition/index.html</a> maps the 6.x classes and calls (threads, mutexes, conditions, strings, lists, trees, buffers, files, directories, configuration, logs, time) to the C++11, C++17 and C++20 standard library, says which parts stay DataReel (the object database, sockets, TLS, the protocol clients), and lists the differences that need care when porting. One page per example shows the legacy and modern sources side by side (docs/bin/make_transition_html.py makes the pages).</li>
+<li>examples_modern: 82 modern programs cover all 93 source files of examples_threads, examples_general, examples_database and examples_socket. Client and server pairs run both ends in one process on 127.0.0.1, the protocol clients talk to a scripted local server, and every program runs as a self test. examples_modern/ CMakeLists.txt builds them against this library (and the 7.x features with DATAREEL7_FEATURES_DIR); run_modern_tests.sh builds each with every standard from its minimum to C++20 and runs them.</li>
+<li>README.txt, <a href="index.html">docs/index.html</a> and <a href="examples/programs.htm">docs/examples/programs.htm</a> link to the guide. AGENTS.md names DataReel 7.5 as the main release.</li>
+</ul>
+<h2 id="Upgrading">Upgrading</h2>
+<p>No file format or API change. Programs that use UString stream input behave the same. Recompile and relink programs against the 6.4.3 library as with every 6.x release.</p>
+</main>
+<footer class="dr-footer">DataReel 6.4.3 &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Documentation style updated 10/14/2026</footer>
+</body>
+</html>

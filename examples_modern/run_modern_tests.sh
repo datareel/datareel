@@ -8,7 +8,7 @@
 # 1. Builds every example with each C++ standard from the one its
 #    header names up to C++20: C++11 and C++14 with $CXX directly
 #    (standard library only examples), C++17 and C++20 with CMake (all
-#    examples, with the DataReel 6.4.2 library built at that standard).
+#    examples, with the DataReel 6.4.3 library built at that standard).
 # 2. Runs every C++20 program in a scratch folder with a time limit and
 #    reports PASS or FAIL for each.
 # With a DataReel 7.4 or later source tree the vector and replication

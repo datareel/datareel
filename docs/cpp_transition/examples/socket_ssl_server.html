@@ -27,7 +27,7 @@
 <main class="dr-main">
 <p class="ct-crumbs"><a href="../examples.html">Examples</a> &rsaquo; Socket Examples</p>
 <h1>socket_ssl_server</h1>
-<div class="ct-badges"><span class="ct-badge ct-std">C++20 or later</span><span class="ct-badge">DataReel 6.4.2</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
+<div class="ct-badges"><span class="ct-badge ct-std">C++20 or later</span><span class="ct-badge">DataReel 6.4.3</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
 <p class="ct-small">Legacy: <code>examples_socket/ssl_server/m_thread.cpp</code>, <code>examples_socket/ssl_server/server.cpp</code> &middot; Modern: <code>examples_modern/socket/ssl_server/modern.cpp</code></p>
 <div class="ct-desc"><p>Modern equivalent of the multi-threaded HTTPS server. The legacy server is a gxThread subclass with a console thread that waits for &quot;quit&quot;, and it stops by canceling the thread blocked in accept(). Here:</p>
 <ul><li>One std::jthread accepts connections, waiting in select() with a timeout and checking its std::stop_token; each connection is served by its own std::jthread kept in a std::vector.</li><li>Each connection&#x27;s gxSSL shares the server&#x27;s SSL context and is cleaned up by an RAII guard on every path.</li><li>The number of requests served is a std::atomic.</li><li>The key and self-signed certificate are made once with gxSSL (no prompts), and the server runs until the requests are done: main() sends several HTTPS requests at the same time with std::async and gxsHTTPSClient, with certificate checking on.</li></ul>
@@ -37,7 +37,7 @@
 <p class="ct-small">From the <a href="../index.html#map">transition tables</a>.</p>
 <h2 id="source">Side by side</h2>
 <div class="ct-grid">
-<section><h3>DataReel 6.4.2 (legacy)</h3><details class="ct-file" open><summary><code>examples_socket/ssl_server/m_thread.cpp</code> <span class="ct-lines">344 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
+<section><h3>DataReel 6.4 (legacy)</h3><details class="ct-file" open><summary><code>examples_socket/ssl_server/m_thread.cpp</code> <span class="ct-lines">344 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
 
 <span class="pp">#if defined (__USE_ANSI_CPP__) // Use the ANSI Standard C++ library</span>
 <span class="pp">#include &lt;iostream&gt;</span>
@@ -957,6 +957,6 @@ You asked for: GET /page3 HTTP/1.0
 <nav class="ct-pager"><a href="socket_ssl_security.html">&larr; socket_ssl_security</a><a href="socket_ssl_verify_cert.html">socket_ssl_verify_cert &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.2 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.3 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

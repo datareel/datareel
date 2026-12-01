@@ -33,13 +33,14 @@ HEAD = '''<!doctype html>
 <main class="dr-main">
 '''
 FOOT = '''</main>
-<footer class="dr-footer">DataReel 6.4.2 &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Documentation style updated 10/14/2026</footer>
+<footer class="dr-footer">DataReel 6.4.3 &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Documentation style updated 10/14/2026</footer>
 </body>
 </html>
 '''
 
 LINKS = {
   'RELEASE_NOTES_6.4.txt': 'release_notes_6_4.html',
+  'RELEASE_NOTES_6.4.3.txt': 'release_notes_6_4_3.html',
   'RELEASE_NOTES_6.4.2.txt': 'release_notes_6_4_2.html',
   'RELEASE_NOTES_6.4.1.txt': 'release_notes_6_4_1.html',
   'RELEASE_NOTES_6.3.txt': 'release_notes_6_3.html',

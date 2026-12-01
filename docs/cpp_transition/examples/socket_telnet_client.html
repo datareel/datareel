@@ -27,7 +27,7 @@
 <main class="dr-main">
 <p class="ct-crumbs"><a href="../examples.html">Examples</a> &rsaquo; Socket Examples</p>
 <h1>socket_telnet_client</h1>
-<div class="ct-badges"><span class="ct-badge ct-std">C++20 or later</span><span class="ct-badge">DataReel 6.4.2</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
+<div class="ct-badges"><span class="ct-badge ct-std">C++20 or later</span><span class="ct-badge">DataReel 6.4.3</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
 <p class="ct-small">Legacy: <code>examples_socket/telnet_client/testprog.cpp</code> &middot; Modern: <code>examples_modern/socket/telnet_client/modern.cpp</code></p>
 <div class="ct-desc"><p>Modern equivalent of the telnet client example. gxsTelnetClient stays. The login conversation is a table of {expected prompt, what to send} pairs walked with a structured binding, the receive buffer is a std::string, and each step&#x27;s error ends the loop with the library&#x27;s message. With no arguments a scripted server on 127.0.0.1 plays the login; with &quot;HOST USER PASSWORD [PORT]&quot; it uses a real one. (Telnet sends the password in the clear: use SSH for anything real.)</p></div>
 <h2 id="calls">Legacy calls in this program</h2>
@@ -35,7 +35,7 @@
 <p class="ct-small">From the <a href="../index.html#map">transition tables</a>.</p>
 <h2 id="source">Side by side</h2>
 <div class="ct-grid">
-<section><h3>DataReel 6.4.2 (legacy)</h3><details class="ct-file" open><summary><code>examples_socket/telnet_client/testprog.cpp</code> <span class="ct-lines">113 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
+<section><h3>DataReel 6.4 (legacy)</h3><details class="ct-file" open><summary><code>examples_socket/telnet_client/testprog.cpp</code> <span class="ct-lines">113 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
 
 <span class="pp">#if defined (__USE_ANSI_CPP__) // Use the ANSI Standard C++ library</span>
 <span class="pp">#include &lt;iostream&gt;</span>
@@ -359,6 +359,6 @@ Got &quot;$&quot;
 <nav class="ct-pager"><a href="socket_tcp_send_file.html">&larr; socket_tcp_send_file</a><a href="socket_vector_client.html">socket_vector_client &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.2 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.3 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

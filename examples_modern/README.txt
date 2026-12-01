@@ -1,12 +1,12 @@
-DataReel 6.4.2 C++ transition examples (examples_modern), 11/30/2026
+DataReel 6.4.3 C++ transition examples (examples_modern), 11/30/2026
 =====================================================================
 
-Every example program of DataReel 6.4.2 (examples_threads,
+Every example program of DataReel 6.4 (examples_threads,
 examples_general, examples_database, examples_socket) has a modern
 C++11, C++17 or C++20 equivalent here. The guide that shows them side
 by side with the legacy programs is docs/cpp_transition/index.html.
 
-DataReel 6.4.2 is the legacy release (bug fixes and security updates
+DataReel 6.4.3 is the legacy release (bug fixes and security updates
 only). These programs change nothing in the library: they show how the
 code AROUND DataReel moves to the C++ standard library, and which
 DataReel classes stay because the standard has no replacement (the
@@ -33,8 +33,8 @@ program's header).
 
 Each file's header says:
   C++ Standard   the oldest standard it builds with (C++11 to C++20)
-  Libraries      standard library only, DataReel 6.4.2, or DataReel
-                 6.4.2 built with the 7.x features
+  Libraries      standard library only, DataReel 6.4.3, or DataReel
+                 6.4.3 built with the 7.x features
   Platforms      portable, or POSIX only
   Legacy Program the legacy source files it replaces
 
@@ -45,7 +45,7 @@ Building
 
 The default standard is C++20; -DCMAKE_CXX_STANDARD=17 builds the
 C++17 subset (newer ones are skipped with a message). The DataReel
-6.4.2 library is built from the parent folder with the same standard.
+6.4.3 library is built from the parent folder with the same standard.
 Add -DDATAREEL7_FEATURES_DIR=/path/to/datareel-7.4 (7.4 or later) for
 database/vector_index, database/replication_6x and
 socket/vector_client.
@@ -72,5 +72,5 @@ Library fix
 -----------
 C++20 removed operator>>(std::istream &, char *). UString's stream
 input used it, so the 6.4.2 library did not build with -std=c++20.
-src/ustring.cpp reads into a char array instead (11/30/2026); the
+In 6.4.3 src/ustring.cpp reads into a char array instead; the
 library builds with C++17 (the CMake default) and C++20.

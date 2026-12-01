@@ -4,7 +4,7 @@
 // ----------------------------------------------------------- // 
 // C++ Source Code File Name: modern.cpp
 // C++ Standard: C++20 or later (built with each standard from C++20 to C++20)
-// Libraries: DataReel 6.4.2 built with the 7.x features (DATAREEL7_FEATURES_DIR)
+// Libraries: DataReel 6.4.3 built with the 7.x features (DATAREEL7_FEATURES_DIR)
 // Platforms: Portable C++ (tested on Linux)
 // Legacy Program: examples_database/replication_6x/repl6_writer.cpp examples_database/replication_6x/repl6_check.cpp
 // Produced By: DataReel Software Development Team

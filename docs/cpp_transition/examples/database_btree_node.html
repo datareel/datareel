@@ -27,7 +27,7 @@
 <main class="dr-main">
 <p class="ct-crumbs"><a href="../examples.html">Examples</a> &rsaquo; Database Examples</p>
 <h1>database_btree_node</h1>
-<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.2</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
+<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.3</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
 <p class="ct-small">Legacy: <code>examples_database/btree_node/testprog.cpp</code> &middot; Modern: <code>examples_modern/database/btree_node/modern.cpp</code></p>
 <div class="ct-desc"><p>Modern equivalent of the B-tree node test. BtreeNode is DataReel&#x27;s on-disk node, so it stays; the program inserts keys into one node in order, writes the node to a gxDatabase file and reads it back, deletes a key and splits the node. The modern parts are the key class (array storage, string_view access, correct copies), a std::vector of the keys, and a node printer that is a lambda. The node is written with BtreeNode&#x27;s own sizes, not with field by field writes, and the file is removed with std::filesystem.</p></div>
 <h2 id="calls">Legacy calls in this program</h2>
@@ -35,7 +35,7 @@
 <p class="ct-small">From the <a href="../index.html#map">transition tables</a>.</p>
 <h2 id="source">Side by side</h2>
 <div class="ct-grid">
-<section><h3>DataReel 6.4.2 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/btree_node/testprog.cpp</code> <span class="ct-lines">206 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
+<section><h3>DataReel 6.4 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/btree_node/testprog.cpp</code> <span class="ct-lines">206 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
 
 <span class="pp">#if defined (__USE_ANSI_CPP__) // Use the ANSI Standard C++ library</span>
 <span class="pp">#include &lt;iostream&gt;</span>
@@ -350,6 +350,6 @@ Right half (2 keys): PIG ZEBRA
 <nav class="ct-pager"><a href="database_btree_cached.html">&larr; database_btree_cached</a><a href="database_damaged.html">database_damaged &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.2 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.3 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

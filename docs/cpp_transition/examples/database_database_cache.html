@@ -27,7 +27,7 @@
 <main class="dr-main">
 <p class="ct-crumbs"><a href="../examples.html">Examples</a> &rsaquo; Database Examples</p>
 <h1>database_database_cache</h1>
-<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.2</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
+<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.3</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
 <p class="ct-small">Legacy: <code>examples_database/database_cache/testprog.cpp</code> &middot; Modern: <code>examples_modern/database/database_cache/modern.cpp</code></p>
 <div class="ct-desc"><p>Modern equivalent of the database file cache test. The legacy program reads objects through gxDatabaseCache segments and copies each one out with memmove(). Since 6.3 a gxDatabase has its own page cache (EnablePageCache()), so the program reads with plain Read() calls and the cache is a setting. This program writes the objects, reads them all without and then with the page cache, checks every object and times both with std::chrono. The records are checked with std::is_trivially_copyable and read into a std::vector.</p></div>
 <h2 id="calls">Legacy calls in this program</h2>
@@ -35,7 +35,7 @@
 <p class="ct-small">From the <a href="../index.html#map">transition tables</a>.</p>
 <h2 id="source">Side by side</h2>
 <div class="ct-grid">
-<section><h3>DataReel 6.4.2 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/database_cache/testprog.cpp</code> <span class="ct-lines">277 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
+<section><h3>DataReel 6.4 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/database_cache/testprog.cpp</code> <span class="ct-lines">277 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
 
 <span class="pp">#if !defined (__USE_DATABASE_CACHE__)</span>
 <span class="kw">int</span> main() { <span class="kw">return</span> 0; }
@@ -415,6 +415,6 @@ All objects verified
 <nav class="ct-pager"><a href="database_database.html">&larr; database_database</a><a href="database_defrag.html">database_defrag &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.2 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.3 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

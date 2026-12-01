@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the DataReel 6.4.2 C++ transition guide (docs/cpp_transition).
+"""Make the DataReel 6.4 C++ transition guide (docs/cpp_transition).
 
     python3 docs/bin/make_transition_html.py [RUN_LOG_DIR]
 
@@ -220,7 +220,7 @@ def page(title, rel, body, active="guide"):
 <main class="dr-main">
 %(body)s
 </main>
-<footer class="dr-footer">DataReel 6.4.2 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated %(date)s</footer>
+<footer class="dr-footer">DataReel 6.4.3 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated %(date)s</footer>
 </body>
 </html>
 """ % {"title": html.escape(title), "rel": rel, "up": rel + "../", "body": body, "nav": navhtml, "date": DATE}
@@ -315,7 +315,7 @@ def example_page(ex, logdir, prev, nxt):
 %(calls)s
 <h2 id="source">Side by side</h2>
 <div class="ct-grid">
-<section><h3>DataReel 6.4.2 (legacy)</h3>%(left)s</section>
+<section><h3>DataReel 6.4 (legacy)</h3>%(left)s</section>
 <section><h3>Modern C++ (%(std)s)</h3>%(right)s</section>
 </div>
 <h2 id="build">Build and run</h2>
@@ -332,7 +332,7 @@ def example_page(ex, logdir, prev, nxt):
 
 def examples_index(examples):
     parts = ["<h1>Modern Examples</h1>",
-             "<p>Every example program of DataReel 6.4.2 has a modern C++ equivalent in <code>examples_modern</code>. "
+             "<p>Every example program of DataReel 6.4 has a modern C++ equivalent in <code>examples_modern</code>. "
              "Client and server pairs are one modern program that runs both ends, so %d legacy source files map to "
              "%d modern programs. Each page shows the legacy and modern sources side by side.</p>" % (
                  sum(len(e["legacy"]) for e in examples), len(examples))]
@@ -366,7 +366,7 @@ def guide(examples):
             html.escape(old), html.escape(new), html.escape(std), html.escape(note))
             for tt, _, old, new, std, note in MAP if tt == t)
         tid = re.sub(r"[^a-z]+", "_", t.lower()).strip("_")
-        tables.append('<h3 id="%s">%s</h3><div class="dr-tablewrap"><table class="dr-table"><tr><th>DataReel 6.4.2</th>'
+        tables.append('<h3 id="%s">%s</h3><div class="dr-tablewrap"><table class="dr-table"><tr><th>DataReel 6.4</th>'
                       "<th>Modern C++</th><th>Standard</th><th>Notes</th></tr>%s</table></div>" % (tid, html.escape(t), rows))
     toc = "".join('<a href="#%s">%s</a><br>' % (re.sub(r"[^a-z]+", "_", t.lower()).strip("_"), html.escape(t)) for t in topics)
     body = GUIDE_TEXT % {"n": len(examples), "nl": sum(len(e["legacy"]) for e in examples),
@@ -374,10 +374,10 @@ def guide(examples):
     return page("C++ Transition Guide", "", body, "guide")
 
 
-GUIDE_TEXT = """<h1>DataReel 6.4.2 C++ Transition Guide</h1>
-<p class="ct-lead">How to move DataReel 6.x programs from the library's own classes to the C++11, C++17 and C++20 standard library, with every 6.4.2 example program side by side with its modern equivalent.</p>
+GUIDE_TEXT = """<h1>DataReel 6.4 C++ Transition Guide</h1>
+<p class="ct-lead">How to move DataReel 6.x programs from the library's own classes to the C++11, C++17 and C++20 standard library, with every 6.4 example program side by side with its modern equivalent.</p>
 
-<div class="ct-note"><b>Release status.</b> DataReel 6.4.2 is the legacy release: bug fixes and security updates only, no new features. DataReel 7.5 is the main, fully supported release. This guide changes no 6.x library feature: it is documentation and example programs. Use it to modernize the code around DataReel in an existing 6.x program, or as a first step toward DataReel 7.</div>
+<div class="ct-note"><b>Release status.</b> DataReel 6.4.3 is the legacy release: bug fixes and security updates only, no new features. DataReel 7.5 is the main, fully supported release. This guide changes no 6.x library feature: it is documentation and example programs. Use it to modernize the code around DataReel in an existing 6.x program, or as a first step toward DataReel 7.</div>
 
 <div class="dr-toc-title">Contents</div>
 <p class="dr-toc"><a href="#what">What moves and what stays</a><br>
@@ -400,7 +400,7 @@ GUIDE_TEXT = """<h1>DataReel 6.4.2 C++ Transition Guide</h1>
 <li><b>Sockets, TLS and the protocol clients</b> (gxSocket, gxSSL, gxStream, HTTP, SMTP, POP3, IMAP, FTP, telnet): C++20 and C++23 did not adopt networking. The examples keep the classes, run servers in <code>std::jthread</code>s that stop through a <code>std::stop_token</code>, and parse replies with <code>std::string_view</code> and <code>std::from_chars</code>.</li>
 <li><b>HTML and XML parsing</b>: no standard parser. The examples show what the standard library gives (fast scanning with string_view) and point to parser libraries.</li>
 </ul>
-<p>The %(n)d modern programs cover all %(nl)d source files of the 6.4.2 example programs. Every one of them builds with each C++ standard from the one it names up to C++20 and runs as a self test: client and server pairs run both ends in one process on 127.0.0.1, and the protocol clients talk to a scripted local server, so no network or outside server is needed.</p>
+<p>The %(n)d modern programs cover all %(nl)d source files of the 6.4 example programs. Every one of them builds with each C++ standard from the one it names up to C++20 and runs as a self test: client and server pairs run both ends in one process on 127.0.0.1, and the protocol clients talk to a scripted local server, so no network or outside server is needed.</p>
 
 <h2 id="standards">C++11, C++17 and C++20 at a glance</h2>
 <div class="dr-tablewrap"><table class="dr-table">
@@ -413,12 +413,12 @@ GUIDE_TEXT = """<h1>DataReel 6.4.2 C++ Transition Guide</h1>
 <p>Compilers: the examples were built and run with GCC 14 on RHEL 10. The C++20 examples need a standard library with <code>std::format</code>, <code>std::jthread</code> and the chrono calendar: GCC 13 or later, Visual Studio 2022, or Clang 18 or later with libc++. Set the standard with <code>-std=c++20</code>, <code>/std:c++20</code> or <code>CMAKE_CXX_STANDARD 20</code>.</p>
 
 <h2 id="map">Transition tables</h2>
-<p>Each row is a DataReel 6.4.2 class or call, its modern replacement and the standard that has it. Every example page lists the rows that apply to its legacy program.</p>
+<p>Each row is a DataReel 6.4 class or call, its modern replacement and the standard that has it. Every example page lists the rows that apply to its legacy program.</p>
 %(tables)s
 
 <h2 id="gotchas">Differences that bite</h2>
 <ul>
-<li><b>Building DataReel 6.4.2 itself with C++20.</b> C++20 removed <code>operator&gt;&gt;(std::istream&amp;, char*)</code> (P0487R1), which <code>UString</code>'s stream input used. This branch fixes <code>src/ustring.cpp</code> (11/30/2026) so the library builds with <code>-std=c++20</code> as well as C++17; the CMake build still defaults to C++17.</li>
+<li><b>Building DataReel 6.4 itself with C++20.</b> C++20 removed <code>operator&gt;&gt;(std::istream&amp;, char*)</code> (P0487R1), which <code>UString</code>'s stream input used. DataReel 6.4.3 fixes <code>src/ustring.cpp</code> so the library builds with <code>-std=c++20</code> as well as C++17; the CMake build still defaults to C++17.</li>
 <li><b>rfind of an empty string.</b> <code>std::string::rfind("")</code> returns <code>size()</code>; <code>gxString::FindLast("")</code> returns -1. Check the pattern first when you port FindLast() calls.</li>
 <li><b>A position past the end throws.</b> <code>substr()</code>, <code>erase()</code> and <code>insert()</code> throw <code>std::out_of_range</code> for a start position past the end (a count past the end is clamped). gxString clamped or ignored those.</li>
 <li><b>from_chars stops at junk.</b> <code>std::from_chars</code> parses "12ab" as 12 and points at "ab": check that the whole text was used, as the examples do.</li>
@@ -434,7 +434,7 @@ GUIDE_TEXT = """<h1>DataReel 6.4.2 C++ Transition Guide</h1>
 </ul>
 
 <h2 id="build">Building and testing the examples</h2>
-<p>The examples have their own CMake project, which builds the 6.4.2 library from the parent folder with the same standard:</p>
+<p>The examples have their own CMake project, which builds the 6.4.3 library from the parent folder with the same standard:</p>
 <pre class="dr-code">cmake -S examples_modern -B build-modern -DCMAKE_BUILD_TYPE=Release   # C++20 by default
 cmake --build build-modern -j
 cmake -S examples_modern -B build-modern17 -DCMAKE_CXX_STANDARD=17   # the C++17 subset</pre>

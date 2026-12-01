@@ -27,7 +27,7 @@
 <main class="dr-main">
 <p class="ct-crumbs"><a href="../examples.html">Examples</a> &rsaquo; Database Examples</p>
 <h1>database_journal_salt</h1>
-<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.2</span><span class="ct-badge">POSIX (Linux, UNIX)</span></div>
+<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.3</span><span class="ct-badge">POSIX (Linux, UNIX)</span></div>
 <p class="ct-small">Legacy: <code>examples_database/journal_salt/testprog.cpp</code> &middot; Modern: <code>examples_modern/database/journal_salt/modern.cpp</code></p>
 <div class="ct-desc"><p>Modern equivalent of the journal salt test: 20 processes forked from one parent each start a journal, and every journal header must get a different salt (a salt copied into every child would let one process&#x27;s journal records pass as another&#x27;s). The modern parts are a std::array read of the header through std::ifstream, the salt assembled from little-endian bytes in a loop, std::set to count distinct values, std::filesystem::path for the names and an RAII cleanup of the files. fork() stays: the test is about processes.</p></div>
 <h2 id="calls">Legacy calls in this program</h2>
@@ -35,7 +35,7 @@
 <p class="ct-small">From the <a href="../index.html#map">transition tables</a>.</p>
 <h2 id="source">Side by side</h2>
 <div class="ct-grid">
-<section><h3>DataReel 6.4.2 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/journal_salt/testprog.cpp</code> <span class="ct-lines">44 lines</span></summary><pre class="dr-code ct-code"><span class="cm">// testprog.cpp (examples_database/journal_salt) - 11/16/2026: DataReel 6.x port of the 7.4 tests/journal_salt_test.cpp.</span>
+<section><h3>DataReel 6.4 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/journal_salt/testprog.cpp</code> <span class="ct-lines">44 lines</span></summary><pre class="dr-code ct-code"><span class="cm">// testprog.cpp (examples_database/journal_salt) - 11/16/2026: DataReel 6.x port of the 7.4 tests/journal_salt_test.cpp.</span>
 <span class="cm">// the same second. The salt was time(0), a counter and the journal object&#x27;s address, all equal in such children; a</span>
 <span class="cm">// recovery then took the previous session&#x27;s records (left after a cleared header) for its own and replayed old</span>
 <span class="cm">// transactions (found by the gxObjRepl property test: a copy went back from applied 4 to 3).</span>
@@ -156,6 +156,6 @@ PASS journal salts
 <nav class="ct-pager"><a href="database_journal.html">&larr; database_journal</a><a href="database_layout.html">database_layout &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.2 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.3 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

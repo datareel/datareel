@@ -27,7 +27,7 @@
 <main class="dr-main">
 <p class="ct-crumbs"><a href="../examples.html">Examples</a> &rsaquo; Socket Examples</p>
 <h1>socket_broadcast</h1>
-<div class="ct-badges"><span class="ct-badge ct-std">C++20 or later</span><span class="ct-badge">DataReel 6.4.2</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
+<div class="ct-badges"><span class="ct-badge ct-std">C++20 or later</span><span class="ct-badge">DataReel 6.4.3</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
 <p class="ct-small">Legacy: <code>examples_socket/broadcast/client.cpp</code>, <code>examples_socket/broadcast/server.cpp</code> &middot; Modern: <code>examples_modern/socket/broadcast/modern.cpp</code></p>
 <div class="ct-desc"><p>Modern equivalent of the UDP broadcast client and server. A receiver std::jthread binds the port and reads datagrams with a select() timeout; main() sets SO_BROADCAST and sends a few messages with std::this_thread::sleep_for() and std::chrono literals between them (in place of the #ifdef Sleep()/sleep() pair). The default broadcast address is 127.255.255.255, the loopback network, so the program runs without touching a real network; give another one to broadcast on a LAN: modern 192.168.0.255 12345.</p></div>
 <h2 id="calls">Legacy calls in this program</h2>
@@ -35,7 +35,7 @@
 <p class="ct-small">From the <a href="../index.html#map">transition tables</a>.</p>
 <h2 id="source">Side by side</h2>
 <div class="ct-grid">
-<section><h3>DataReel 6.4.2 (legacy)</h3><details class="ct-file" open><summary><code>examples_socket/broadcast/client.cpp</code> <span class="ct-lines">66 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
+<section><h3>DataReel 6.4 (legacy)</h3><details class="ct-file" open><summary><code>examples_socket/broadcast/client.cpp</code> <span class="ct-lines">66 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
 
 <span class="pp">#if defined (__USE_ANSI_CPP__) // Use the ANSI Standard C++ library</span>
 <span class="pp">#include &lt;iostream&gt;</span>
@@ -404,6 +404,6 @@ Received: Broadcast message 2
 <nav class="ct-pager"><a href="database_vector_index.html">&larr; database_vector_index</a><a href="socket_comm_security.html">socket_comm_security &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.2 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.3 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

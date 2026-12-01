@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------
-# CMake build for the DataReel 6.4.2 C++ transition guide examples
+# CMake build for the DataReel 6.4.3 C++ transition guide examples
 # (examples_modern). 11/30/2026.
 #
 #   cmake -S examples_modern -B build-modern -DCMAKE_BUILD_TYPE=Release
@@ -9,7 +9,7 @@
 # ("C++ Standard: C++NN"). CMAKE_CXX_STANDARD (default 20) picks the
 # standard for this build; programs that need a newer one are skipped
 # with a message. Programs that use DataReel ("Libraries: DataReel")
-# link the 6.4.2 library built from the parent folder with the same
+# link the 6.4.3 library built from the parent folder with the same
 # settings; programs that need the DataReel 7.x features link
 # DataReel::dr7features and are built only when DATAREEL7_FEATURES_DIR
 # is set. "Platforms: POSIX" programs are skipped on Windows.
@@ -23,12 +23,12 @@ endif()
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-option(MODERN_WITH_DATAREEL "Build the examples that link DataReel 6.4.2" ON)
+option(MODERN_WITH_DATAREEL "Build the examples that link DataReel 6.4.3" ON)
 
 find_package(Threads REQUIRED)
 
 if(MODERN_WITH_DATAREEL)
-  # The 6.4.2 library (and dr7features with DATAREEL7_FEATURES_DIR)
+  # The 6.4.3 library (and dr7features with DATAREEL7_FEATURES_DIR)
   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/.. datareel EXCLUDE_FROM_ALL)
 endif()
 

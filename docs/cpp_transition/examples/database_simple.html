@@ -27,7 +27,7 @@
 <main class="dr-main">
 <p class="ct-crumbs"><a href="../examples.html">Examples</a> &rsaquo; Database Examples</p>
 <h1>database_simple</h1>
-<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.2</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
+<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.3</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
 <p class="ct-small">Legacy: <code>examples_database/simple/testprog.cpp</code> &middot; Modern: <code>examples_modern/database/simple/modern.cpp</code></p>
 <div class="ct-desc"><p>Modern equivalent of the simple gxDatabase demo. The C++ standard library has no database file, so the gxDatabase class stays: its file format is what DataReel 6.x and 7.x programs read. What changes is the code around it:</p>
 <ul><li>The gxDatabase object lives on the stack (its destructor closes the file), not behind new/delete.</li><li>Errors become exceptions from one small function, so the &quot;if (CheckError(f) != 0) { delete f; return 1; }&quot; after every call goes.</li><li>The record written to disk is a struct whose fixed layout is checked at compile time with static_assert and std::is_trivially_copyable (C++17 _v traits): raw writes of a struct with a std::string or a pointer in it are compile errors, not corrupt files.</li><li>std::array&lt;char, N&gt; holds the fixed-length name, std::string_view fills it without strcpy() overruns, and std::filesystem removes the file at the end.</li></ul></div>
@@ -36,7 +36,7 @@
 <p class="ct-small">From the <a href="../index.html#map">transition tables</a>.</p>
 <h2 id="source">Side by side</h2>
 <div class="ct-grid">
-<section><h3>DataReel 6.4.2 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/simple/testprog.cpp</code> <span class="ct-lines">166 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
+<section><h3>DataReel 6.4 (legacy)</h3><details class="ct-file" open><summary><code>examples_database/simple/testprog.cpp</code> <span class="ct-lines">166 lines</span></summary><pre class="dr-code ct-code"><span class="pp">#include &quot;gxdlcode.h&quot;</span>
 
 <span class="pp">#if defined (__USE_ANSI_CPP__) // Use the ANSI Standard C++ library</span>
 <span class="pp">#include &lt;iostream&gt;</span>
@@ -301,6 +301,6 @@ Total blocks: 1
 <nav class="ct-pager"><a href="database_replication_6x.html">&larr; database_replication_6x</a><a href="database_vector_index.html">database_vector_index &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.2 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.3 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>
