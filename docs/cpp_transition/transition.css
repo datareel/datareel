@@ -1,0 +1,33 @@
+/* DataReel 6.4.2 C++ transition guide: side by side source views.
+   Uses the colors of ../css/datareel.css. Written 11/30/2026. */
+
+.dr-ct .dr-main { max-width: 1500px; }
+.ct-lead { font-size: 1.08em; color: var(--muted); }
+.ct-note { background: var(--accent-soft); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; margin: 16px 0; }
+.ct-small { color: var(--muted); font-size: .92em; }
+.ct-crumbs { margin: 0 0 4px; font-size: .92em; color: var(--muted); }
+.ct-desc p, .ct-desc ul { max-width: 82ch; }
+pre.dr-desc { background: none; color: var(--text); border: 0; padding: 0 0 0 8px; margin: 4px 0; font-size: 13.5px; }
+
+.ct-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.ct-badge { border: 1px solid var(--border); background: var(--surface-2); border-radius: 999px; padding: 2px 10px; font-size: .85em; }
+.ct-badge.ct-std { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+.ct-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.ct-grid > section { min-width: 0; }
+.ct-grid h3 { margin: 0 0 8px; font-size: 1em; padding: 6px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); }
+.ct-grid > section:first-child h3 { border-left: 4px solid #b26a00; }
+.ct-grid > section:last-child h3 { border-left: 4px solid #1f8a4c; }
+@media (max-width: 1000px) { .ct-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.ct-file { margin: 0 0 12px; }
+.ct-file summary { cursor: pointer; padding: 4px 2px; }
+.ct-file summary code { font-size: .88em; }
+.ct-lines { color: var(--muted); font-size: .85em; }
+pre.ct-code { max-height: 78vh; overflow: auto; font-size: 12.5px; line-height: 1.45; margin-top: 4px; }
+.dr-code .kw { color: #82aaff; }
+.dr-code .sd { color: #f2c46d; }
+.dr-code .st { color: #e7a37a; }
+.dr-code .pp { color: #c792ea; }
+
+.ct-pager { display: flex; justify-content: space-between; margin: 28px 0 8px; gap: 12px; }

@@ -232,6 +232,7 @@ DataReel Directory Structure
     examples_database - Database example programs
     examples_threads - Thread example programs
     examples_socket - Socket example programs
+    examples_modern - C++11/17/20 equivalents of every example program
     include - DataReel include files
     lib - Empty directory used to install library files
     src - DataReel source code files
@@ -248,6 +249,12 @@ directories.
 
 This HTML documentation set include many more example programs that
 can by used as templates to build applications. 
+
+C++ TRANSITION GUIDE (11/30/2026): docs/cpp_transition/index.html shows
+how to move DataReel 6.x code to the C++11, C++17 and C++20 standard
+library, with every example program side by side with a modern
+equivalent in examples_modern (see examples_modern/README.txt). It is
+documentation and examples only, with no library feature changes.
 
 DOCUMENTATION
 -------------
