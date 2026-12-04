@@ -438,17 +438,39 @@ struct Db {
   gxDatabase db;
   IdKey type;
   gxBtree bt{type, ORDER};
-  std::map<uint64_t, FAU_t> where;        // id -> the record's address (a live object or a tombstone)
-  std::map<FAU_t, uint64_t> who;          // address -> id (records and forwarding stubs)
-  std::set<uint64_t> tombs;               // ids whose record is a tombstone
-  std::map<FAU_t, uint64_t> stubs;        // forwarding stubs: address -> id
-  std::map<uint64_t, uint32_t> versions;  // id -> version (counts the changes of an object here)
+  // 12/04/2026 (memory): one map entry per id holds the record's address, its version and whether it is a
+  // tombstone. It replaces four maps (where, who, versions, tombs) that cost about 192 bytes of heap per object (an
+  // OSA hub with ~20 million objects held 3.4 GB in them); the address -> id lookups (links, IdAt()) read the
+  // record's header instead and check it against this map. Forwarding stubs are kept by id, so a move or a purge
+  // finds an id's stubs without a pass over every stub of the database.
+  struct Ent { FAU_t a = 0; uint32_t ver = 0; uint32_t tomb = 0; };
+  std::map<uint64_t, Ent> where;          // id -> the record (a live object or a tombstone)
+  std::multimap<uint64_t, FAU_t> stubs;   // forwarding stubs: id -> address
+  size_t ntombs = 0;                      // tombstones in where
   std::vector<Ix *> ixs;                  // this node's indexes on this database (owned by the Node)
+
+  bool is_tomb(uint64_t id) const { auto w = where.find(id); return w != where.end() && w->second.tomb; }
+  void set_tomb(Ent &e, bool t) { if(t && !e.tomb) ntombs++; else if(!t && e.tomb) ntombs--; e.tomb = t ? 1 : 0; }
+  void erase_ent(std::map<uint64_t, Ent>::iterator it) { if(it->second.tomb) ntombs--; where.erase(it); }
+  uint32_t next_ver(uint64_t id) const { auto w = where.find(id); return (w == where.end() ? 0 : w->second.ver) + 1; }
+  // the id whose record or forwarding stub is at A (0: none): its header names the id, and the map must agree
+  uint64_t id_at(FAU_t a) {
+    if(a <= 0) return 0;
+    ObjHead h;
+    if(db.Read(&h, sizeof(h), a) != gxDBASE_NO_ERROR || !h.id) return 0;
+    if(h.flags & OF_STUB) {
+      auto r = stubs.equal_range(h.id);
+      for(auto st = r.first; st != r.second; ++st) if(st->second == a) return h.id;
+      return 0;
+    }
+    auto w = where.find(h.id);
+    return w != where.end() && w->second.a == a ? h.id : 0;
+  }
 
   // the indexes: a live object's entries out (before it changes or goes) and in (after)
   bool ix_drop(uint64_t id) {
     if(ixs.empty() || !live(id)) return true;
-    FAU_t a = where[id];
+    FAU_t a = where[id].a;
     __ULWORD__ n = db.ObjectLength(a);
     std::vector<unsigned char> rec(n);
     if(n < sizeof(ObjHead) || db.Read(rec.data(), n, a) != gxDBASE_NO_ERROR) return false;
@@ -468,16 +490,14 @@ struct Db {
     for(FAU_t a = db.FindFirstObject(); a != (FAU_t)0; a = db.FindNextObject(a)) {
       ObjHead h;
       if(db.Read(&h, sizeof(h), a) != gxDBASE_NO_ERROR) continue;
-      who[a] = h.id;
-      if(h.flags & OF_STUB) { stubs[a] = h.id; continue; }
-      where[h.id] = a;
-      versions[h.id] = h.version;
-      if(h.flags & OF_TOMB) tombs.insert(h.id);
+      if(h.flags & OF_STUB) { stubs.emplace(h.id, a); continue; }
+      Ent &e = where[h.id];
+      e.a = a; e.ver = h.version; set_tomb(e, (h.flags & OF_TOMB) != 0);
     }
     return true;
   }
   void close() { bt.Close(); db.Close(); }
-  bool live(uint64_t id) const { return where.count(id) && !tombs.count(id); }
+  bool live(uint64_t id) const { auto w = where.find(id); return w != where.end() && !w->second.tomb; }
   bool write_at(FAU_t a, const ObjHead &h, const unsigned char *p, uint32_t n, __ULWORD__ cap) {
     std::vector<unsigned char> rec(cap, 0);
     memcpy(rec.data(), &h, sizeof(h)); if(n) memcpy(rec.data() + sizeof(h), p, n);
@@ -488,7 +508,7 @@ struct Db {
     if(!a || !write_at(a, h, p, n, cap)) return 0;
     IdKey k(id, a), c;
     if(!bt.Insert(k, c)) return 0;
-    where[id] = a; who[a] = id;
+    where[id].a = a;
     return a;
   }
   // an add or an update (also of a tombstone: the object comes back at its address). In place when the bytes fit the
@@ -501,30 +521,35 @@ struct Db {
     if(!ix_drop(id)) return false;
     ObjHead h; memset(&h, 0, sizeof(h)); h.id = id; h.version = ver; h.len = n;
     __ULWORD__ need = (__ULWORD__)(sizeof(ObjHead) + n), cap = std::max(need, want_cap);
-    versions[id] = ver;
     auto old = where.find(id);
-    if(old == where.end()) return alloc_at(id, h, p, n, cap) != 0 && ix_put(id, p, n);
-    FAU_t oa = old->second;
+    if(old == where.end()) {
+      if(alloc_at(id, h, p, n, cap) == 0) return false;
+      where[id].ver = ver;
+      return ix_put(id, p, n);
+    }
+    old->second.ver = ver;
+    FAU_t oa = old->second.a;
     __ULWORD__ ocap = db.ObjectLength(oa);
     if(need <= ocap && !force_move) {                        // in place
       if(!write_at(oa, h, p, n, ocap)) return false;
-      tombs.erase(id);
+      set_tomb(old->second, false);
       return ix_put(id, p, n);
     }
     IdKey ok(id, oa), c;                                     // the move
     bt.Delete(ok, c);
-    where.erase(id); tombs.erase(id);
-    FAU_t na = alloc_at(id, h, p, n, cap);
+    set_tomb(old->second, false);
+    FAU_t na = alloc_at(id, h, p, n, cap);                   // the same entry: its address changes
     if(!na) return false;
-    for(auto &st : stubs) if(st.second == id) {             // older stubs of this id: straight to the new address
+    auto r = stubs.equal_range(id);
+    for(auto st = r.first; st != r.second; ++st) {           // older stubs of this id: straight to the new address
       ObjHead sh; memset(&sh, 0, sizeof(sh)); sh.id = id; sh.flags = OF_STUB; sh.fwd = (uint64_t)na;
-      if(!write_at(st.first, sh, 0, 0, db.ObjectLength(st.first))) return false;
+      if(!write_at(st->second, sh, 0, 0, db.ObjectLength(st->second))) return false;
     }
-    if(free_old) { who.erase(oa); if(!db.Delete(oa)) return false; }
+    if(free_old) { if(!db.Delete(oa)) return false; }
     else {
       ObjHead sh; memset(&sh, 0, sizeof(sh)); sh.id = id; sh.flags = OF_STUB; sh.fwd = (uint64_t)na;
       if(!write_at(oa, sh, 0, 0, ocap)) return false;
-      stubs[oa] = id; who[oa] = id;
+      stubs.emplace(id, oa);
     }
     moved = true;
     return ix_put(id, p, n);
@@ -534,34 +559,34 @@ struct Db {
     ObjHead h; memset(&h, 0, sizeof(h)); h.id = id; h.flags = OF_TOMB; h.reason = reason; h.seen_seq = seq;
     auto it = where.find(id);
     if(it != where.end()) {
-      if(tombs.count(id)) return true;                       // already one
+      if(it->second.tomb) return true;                       // already one
       if(!ix_drop(id)) return false;
-      if(!write_at(it->second, h, 0, 0, db.ObjectLength(it->second))) return false;
-      tombs.insert(id);
+      if(!write_at(it->second.a, h, 0, 0, db.ObjectLength(it->second.a))) return false;
+      set_tomb(it->second, true);
       return true;
     }
     if(!alloc_at(id, h, 0, 0, std::max((__ULWORD__)sizeof(ObjHead), cap))) return false;
-    tombs.insert(id);
+    set_tomb(where[id], true);
     return true;
   }
   // a purge: a tombstone (and stubs naming its id) freed for good; a live object is never purged
   bool purge(uint64_t id) {
     auto it = where.find(id);
-    if(it == where.end() || !tombs.count(id)) return true;
-    IdKey k(id, it->second), c;
+    if(it == where.end() || !it->second.tomb) return true;
+    IdKey k(id, it->second.a), c;
     bt.Delete(k, c);
-    if(!db.Delete(it->second)) return false;
-    who.erase(it->second); where.erase(it); tombs.erase(id); versions.erase(id);
-    for(auto st = stubs.begin(); st != stubs.end();) {
-      if(st->second == id) { db.Delete(st->first); who.erase(st->first); st = stubs.erase(st); } else ++st;
-    }
+    if(!db.Delete(it->second.a)) return false;
+    erase_ent(it);
+    auto r = stubs.equal_range(id);
+    for(auto st = r.first; st != r.second; ++st) db.Delete(st->second);
+    stubs.erase(r.first, r.second);
     return true;
   }
   bool clear() {                                    // every record and stub (a full send starts from empty)
     for(auto &w : where) if(!ix_drop(w.first)) return false;
-    for(auto &w : where) { IdKey k(w.first, w.second), c; bt.Delete(k, c); if(!db.Delete(w.second)) return false; }
-    for(auto &st : stubs) if(!db.Delete(st.first)) return false;
-    where.clear(); who.clear(); tombs.clear(); stubs.clear(); versions.clear();
+    for(auto &w : where) { IdKey k(w.first, w.second.a), c; bt.Delete(k, c); if(!db.Delete(w.second.a)) return false; }
+    for(auto &st : stubs) if(!db.Delete(st.second)) return false;
+    where.clear(); stubs.clear(); ntombs = 0;
     return true;
   }
   // read a record by address, following a forwarding stub once
@@ -843,9 +868,9 @@ struct Node {
 			 : b.vx.Create(f.c_str(), def.len, gxvFLOAT32, gxvL2, 16, b.spec().c_str()) != gxv_NO_ERROR) { d->close(); e = "cannot create " + f; return false; }
       size_t built = 0;
       for(auto &w : d->where) {
-	if(d->tombs.count(w.first)) continue;
+	if(w.second.tomb) continue;
 	std::vector<unsigned char> rec; ObjHead h;
-	if(!d->read(w.second, rec, h) || !b.add(w.first, rec.data() + sizeof(h), h.len)) { b.close(); d->close(); e = "cannot build " + f; return false; }
+	if(!d->read(w.second.a, rec, h) || !b.add(w.first, rec.data() + sizeof(h), h.len)) { b.close(); d->close(); e = "cannot build " + f; return false; }
 	if(++built % 1024 == 0 && stop()) { b.close(); d->close(); e = "the node was closed while " + name + " was opened"; return false; }
 #ifdef GXREPL_TEST_HOOKS
 	if(built == 50 && getenv("OBJREPL_TEST_KILL_IN_IXBUILD")) _exit(9);   // test only: killed inside the build
@@ -890,9 +915,9 @@ struct Node {
       size_t built = 0;
       if(!begin()) { dead_ixs.push_back(std::move(x)); return false; }
       for(auto &w : d->where) {
-	if(d->tombs.count(w.first)) continue;
+	if(w.second.tomb) continue;
 	std::vector<unsigned char> rec; ObjHead h;
-	if(!d->read(w.second, rec, h) || !x->add(w.first, rec.data() + sizeof(h), h.len)) { j.Rollback(); dead_ixs.push_back(std::move(x)); return fail("cannot build " + f); }
+	if(!d->read(w.second.a, rec, h) || !x->add(w.first, rec.data() + sizeof(h), h.len)) { j.Rollback(); dead_ixs.push_back(std::move(x)); return fail("cannot build " + f); }
 	built++;
 #ifdef GXREPL_TEST_HOOKS
 	if(built == 50 && getenv("OBJREPL_TEST_KILL_IN_IXBUILD")) _exit(9);   // test only: killed inside the build
@@ -1018,7 +1043,7 @@ struct Node {
       uint64_t out = 0;
       Db *t = get(d.target);
       if(v && !t) return false;
-      if(v && to_ids) { auto it = t->who.find((FAU_t)v); if(it == t->who.end()) return fail("a link in " + db + " names no object in " + d.target); out = it->second; }
+      if(v && to_ids) { out = t->id_at((FAU_t)v); if(!out) return fail("a link in " + db + " names no object in " + d.target); }
       else if(v) {
 	auto it = t->where.find(v);
 	if(it == t->where.end()) {
@@ -1026,7 +1051,7 @@ struct Node {
 	  say("placeholder tombstone " + t->name + " id " + std::to_string(v) + " (a link at seq " + std::to_string(seen_seq) + " names an id not here yet)");
 	  it = t->where.find(v);
 	}
-	out = (uint64_t)it->second;
+	out = (uint64_t)it->second.a;
       }
       memcpy(p + d.off, &out, 8);
     }
@@ -1710,7 +1735,7 @@ struct gxObjRepl::Impl {
     if(w == d->where.end()) k.absent = true;
     else {
       Buf b;
-      if(!snap_entry(d, w->second, b)) { fs.bad = true; fs.why = "cannot keep " + d->name + " " + std::to_string(id) + " for the full send"; }
+      if(!snap_entry(d, w->second.a, b)) { fs.bad = true; fs.why = "cannot keep " + d->name + " " + std::to_string(id) + " for the full send"; }
       k.rec.swap(b.b);
     }
     fs.bytes += k.rec.size() + 64;
@@ -1765,7 +1790,7 @@ struct gxObjRepl::Impl {
 	  if(!kk->second.absent) f.raw(kk->second.rec.data(), kk->second.rec.size());
 	  fs.bytes -= std::min(fs.bytes, kk->second.rec.size() + 64);
 	  fs.kept.erase(kk);
-	} else if(!snap_entry(d, w->second, f)) { err = "cannot read " + fs.db + " " + std::to_string(id) + " for the full send"; return false; }
+	} else if(!snap_entry(d, w->second.a, f)) { err = "cannot read " + fs.db + " " + std::to_string(id) + " for the full send"; return false; }
 	fs.id = id; fs.has_id = true;
 	if(f.b.size() > at0) { shash = fnv(f.b.data() + at0, f.b.size() - at0, shash); scount++; nobj++; }
       }
@@ -1844,8 +1869,8 @@ struct gxObjRepl::Impl {
 	size_t at0 = f.b.size();
 	auto di = s.dbs.find(it->first);
 	Db *d = di == s.dbs.end() ? 0 : di->second.get();
-	auto w = d ? d->where.find(it->second) : std::map<uint64_t, FAU_t>::iterator();
-	if(d && w != d->where.end()) { f.u8(1); if(!snap_entry(d, w->second, f)) { err = "cannot read " + it->first + " " + std::to_string(it->second) + " for the rejoin"; return 0; } }
+	auto w = d ? d->where.find(it->second) : std::map<uint64_t, Db::Ent>::iterator();
+	if(d && w != d->where.end()) { f.u8(1); if(!snap_entry(d, w->second.a, f)) { err = "cannot read " + it->first + " " + std::to_string(it->second) + " for the rejoin"; return 0; } }
 	else { f.u8(2); f.str(it->first); f.u64(it->second); }
 	shash = fnv(f.b.data() + at0, f.b.size() - at0, shash); scount++; nobj++;
       }
@@ -1874,7 +1899,7 @@ struct gxObjRepl::Impl {
 	" object(s) sent (" + std::to_string(own) + " changed here, " + std::to_string(n) + " on the rejoining node)");
     return 1;
   }
-  void tombstone_count(unsigned long long &t) { t = 0; for(auto &d : s.dbs) t += d.second->tombs.size(); }
+  void tombstone_count(unsigned long long &t) { t = 0; for(auto &d : s.dbs) t += d.second->ntombs; }
   // the primary's status: its seq, the copy's applied seq as last acknowledged, the lag and how long it has lasted
   void primary_status(bool force, const std::string &state) {
     uint64_t last = s.st.next_seq - 1, lag = last > L.copy_applied ? last - L.copy_applied : 0;
@@ -1978,12 +2003,12 @@ struct gxObjRepl::Impl {
       if(op == OP_REMOVE || op == OP_PURGE) continue;
       auto w = d->where.find(id);
       std::vector<unsigned char> rec; ObjHead h; memset(&h, 0, sizeof(h));
-      if(w == d->where.end() || !d->read(w->second, rec, h) || (h.flags & OF_TOMB)) {
+      if(w == d->where.end() || !d->read(w->second.a, rec, h) || (h.flags & OF_TOMB)) {
 	ops.u32(0); ops.u8(0); ops.u32(0);                     // changed, then removed in this commit: the remove follows
 	continue;
       }
       if(!s.translate(dn, rec.data() + sizeof(h), h.len, true)) { err = s.err.empty() ? "a link names no object" : s.err; return false; }
-      ops.u32((uint32_t)d->db.ObjectLength(w->second)); ops.u8(moved.count({dn, id}) ? 1 : 0);
+      ops.u32((uint32_t)d->db.ObjectLength(w->second.a)); ops.u8(moved.count({dn, id}) ? 1 : 0);
       ops.u32(h.len); ops.raw(rec.data() + sizeof(h), h.len);
     }
     f.u32(nops); f.raw(ops.b.data(), ops.b.size());
@@ -2017,12 +2042,12 @@ struct gxObjRepl::Impl {
       auto src = s.dbs.find(l.db), tgt = s.dbs.find(l.target);
       if(src == s.dbs.end() || tgt == s.dbs.end()) continue;
       for(auto &w : src->second->where) {
-	if(src->second->tombs.count(w.first)) continue;
+	if(w.second.tomb) continue;
 	std::vector<unsigned char> rec; ObjHead h;
-	if(!src->second->read(w.second, rec, h) || h.len < (size_t)l.off + 8) continue;
+	if(!src->second->read(w.second.a, rec, h) || h.len < (size_t)l.off + 8) continue;
 	uint64_t v; memcpy(&v, rec.data() + sizeof(h) + l.off, 8);
-	auto it = v ? tgt->second->who.find((FAU_t)v) : tgt->second->who.end();
-	if(it != tgt->second->who.end()) linked.insert({l.target, it->second});
+	uint64_t tid = v ? tgt->second->id_at((FAU_t)v) : 0;
+	if(tid) linked.insert({l.target, tid});
       }
     }
     linked_valid = true;
@@ -2234,7 +2259,7 @@ int gxObjRepl::Put(const std::string &db, uint64_t id, const void *bytes, uint32
   if(!d) return p->fail(p->s.err);
   bool was = d->live(id), mv = false;
   p->snap_keep(d, id);                                         // a full send under way keeps it as it was
-  uint32_t ver = d->versions.count(id) ? d->versions[id] + 1 : 1;
+  uint32_t ver = d->next_ver(id);
   if(!d->put(id, ver, (const unsigned char *)bytes, n, 0, false, false, mv)) return p->fail("cannot write " + db + " " + std::to_string(id));
   if(mv) p->moved.insert({db, id});
   p->touch(was ? OP_UPDATE : OP_ADD, db, id);
@@ -2601,7 +2626,7 @@ int gxObjRepl::Impl::serve()
 	    good = false; break;
 	  }
 	  bool mv = false;    // a move never frees the old block: a stub there keeps every link to it right
-	  uint32_t ver = d->versions.count(id) ? d->versions[id] + 1 : 1;
+	  uint32_t ver = d->next_ver(id);
 	  good = d->put(id, ver, pb, n, cap, pmoved != 0, false, mv);
 	  if(good) wrote.push_back({name, id});
 	}
@@ -2614,19 +2639,19 @@ int gxObjRepl::Impl::serve()
 	  if(!has) continue;
 	  Db *d = s.get(w.first);
 	  auto it = d->where.find(w.second);
-	  if(it == d->where.end() || d->tombs.count(w.second)) continue;
-	  __ULWORD__ n = d->db.ObjectLength(it->second);
+	  if(it == d->where.end() || it->second.tomb) continue;
+	  __ULWORD__ n = d->db.ObjectLength(it->second.a);
 	  std::vector<unsigned char> rec(n);
-	  if(n < sizeof(ObjHead) || d->db.Read(rec.data(), n, it->second) != gxDBASE_NO_ERROR) { good = false; break; }
+	  if(n < sizeof(ObjHead) || d->db.Read(rec.data(), n, it->second.a) != gxDBASE_NO_ERROR) { good = false; break; }
 	  ObjHead oh; memcpy(&oh, rec.data(), sizeof(oh));
 	  good = oh.len <= n - sizeof(oh) && s.translate(w.first, rec.data() + sizeof(oh), oh.len, false) &&
-		 d->db.Write(rec.data(), n, it->second) == gxDBASE_NO_ERROR;
+		 d->db.Write(rec.data(), n, it->second.a) == gxDBASE_NO_ERROR;
 	}
 #ifdef GXREPL_TEST_HOOKS
 	{ static bool done = false; const char *c = getenv("OBJREPL_TEST_CORRUPT_APPLY");   // test only: once, after apply
 	  if(good && !done && c && strtoull(c, 0, 10) == seq) {
 	    for(auto &w : want) if(w.second.kind == 1 && w.second.n > 0) {
-	      Db *d = s.get(w.first.first); FAU_t a = d->where[w.first.second];
+	      Db *d = s.get(w.first.first); FAU_t a = d->where[w.first.second].a;
 	      unsigned char x; d->db.Read(&x, 1, a + (FAU_t)sizeof(ObjHead)); x ^= 0x5a; d->db.Write(&x, 1, a + (FAU_t)sizeof(ObjHead));
 	      done = true; break;
 	    }
@@ -2641,10 +2666,10 @@ int gxObjRepl::Impl::serve()
 	  auto it = d->where.find(w.first.second);
 	  bool ok;
 	  if(w.second.kind == 3) ok = it == d->where.end();
-	  else if(w.second.kind == 2) ok = it != d->where.end() && d->tombs.count(w.first.second);
+	  else if(w.second.kind == 2) ok = it != d->where.end() && it->second.tomb;
 	  else {
 	    std::vector<unsigned char> rec; ObjHead h;
-	    ok = it != d->where.end() && !d->tombs.count(w.first.second) && d->read(it->second, rec, h) && h.len == w.second.n &&
+	    ok = it != d->where.end() && !it->second.tomb && d->read(it->second.a, rec, h) && h.len == w.second.n &&
 		 s.translate(w.first.first, rec.data() + sizeof(h), h.len, true) && memcmp(rec.data() + sizeof(h), w.second.p, w.second.n) == 0;
 	  }
 	  if(!ok) { alarm("commit " + std::to_string(seq) + ": " + w.first.first + " " + std::to_string(w.first.second) + " read back differently from what was sent: not applied"); good = false; }
@@ -2757,9 +2782,10 @@ int gxObjRepl::Impl::serve()
 	  bool has = false;
 	  for(auto &l : links) if(l.db == d.first) has = true;
 	  if(!has) continue;
-	  std::vector<std::pair<uint64_t, FAU_t>> recs(d.second->where.begin(), d.second->where.end());   // placeholders may be added
+	  std::vector<std::pair<uint64_t, FAU_t>> recs;   // placeholders may be added
+	  recs.reserve(d.second->where.size() - d.second->ntombs);
+	  for(auto &w : d.second->where) if(!w.second.tomb) recs.push_back({w.first, w.second.a});
 	  for(auto &w : recs) {
-	    if(d.second->tombs.count(w.first)) continue;
 	    __ULWORD__ n = d.second->db.ObjectLength(w.second);
 	    std::vector<unsigned char> rec(n);
 	    if(n < sizeof(ObjHead) || d.second->db.Read(rec.data(), n, w.second) != gxDBASE_NO_ERROR) { good = false; break; }
@@ -2825,7 +2851,7 @@ int gxObjRepl::Impl::serve()
 	    auto di = s.dbs.find(name);
 	    if(di == s.dbs.end()) continue;
 	    Db *d = di->second.get();
-	    if(d->where.count(id)) good = (d->tombs.count(id) || d->tombstone(id, TR_REMOVED, s.seen_seq)) && d->purge(id);
+	    if(d->where.count(id)) good = (d->is_tomb(id) || d->tombstone(id, TR_REMOVED, s.seen_seq)) && d->purge(id);
 	    continue;
 	  }
 	  uint32_t ver = r.u32(), flags = r.u32(), reason = r.u32(); uint64_t seen = r.u64(); uint32_t cap = r.u32();
@@ -2838,7 +2864,7 @@ int gxObjRepl::Impl::serve()
 	  bool mv = false;
 	  if(flags & OF_TOMB) {
 	    // a tombstone: one that is here already is replaced by the primary's (its reason and seq)
-	    if(d->where.count(id) && d->tombs.count(id)) good = d->purge(id);
+	    if(d->is_tomb(id)) good = d->purge(id);
 	    if(good) good = d->tombstone(id, reason, seen, cap);
 	  } else {
 	    good = d->put(id, ver, pb, n, cap, false, false, mv);
@@ -2871,14 +2897,14 @@ int gxObjRepl::Impl::serve()
 	  for(auto &l : links) if(l.db == w.first) has = true;
 	  if(!has) continue;
 	  Db *d = s.get(w.first);
-	  auto it = d ? d->where.find(w.second) : std::map<uint64_t, FAU_t>::iterator();
-	  if(!d || it == d->where.end() || d->tombs.count(w.second)) continue;
-	  __ULWORD__ n = d->db.ObjectLength(it->second);
+	  auto it = d ? d->where.find(w.second) : std::map<uint64_t, Db::Ent>::iterator();
+	  if(!d || it == d->where.end() || it->second.tomb) continue;
+	  __ULWORD__ n = d->db.ObjectLength(it->second.a);
 	  std::vector<unsigned char> rec(n);
-	  if(n < sizeof(ObjHead) || d->db.Read(rec.data(), n, it->second) != gxDBASE_NO_ERROR) { good = false; break; }
+	  if(n < sizeof(ObjHead) || d->db.Read(rec.data(), n, it->second.a) != gxDBASE_NO_ERROR) { good = false; break; }
 	  ObjHead oh; memcpy(&oh, rec.data(), sizeof(oh));
 	  good = oh.len <= n - sizeof(oh) && s.translate(w.first, rec.data() + sizeof(oh), oh.len, false) &&
-		 d->db.Write(rec.data(), n, it->second) == gxDBASE_NO_ERROR;
+		 d->db.Write(rec.data(), n, it->second.a) == gxDBASE_NO_ERROR;
 	}
 	if(good) good = s.log_digest(upto, sdig) && Node::list_trim(s.rjs, UINT64_MAX);
 	if(!good) { s.j.Rollback(); rolled = true; rj_started = false; break; }
@@ -2940,7 +2966,7 @@ int gxObjRepl::Get(const std::string &db, uint64_t id, std::vector<unsigned char
   auto it = p->s.dbs.find(db);
   if(it == p->s.dbs.end() || !it->second->live(id)) return -1;
   std::vector<unsigned char> rec; ObjHead h;
-  if(!it->second->read(it->second->where[id], rec, h)) return -1;
+  if(!it->second->read(it->second->where[id].a, rec, h)) return -1;
   bytes.assign(rec.begin() + sizeof(h), rec.begin() + sizeof(h) + h.len);
   return 0;
 }
@@ -2960,7 +2986,7 @@ FAU_t gxObjRepl::AddressOf(const std::string &db, uint64_t id)
   auto it = p->s.dbs.find(db);
   if(it == p->s.dbs.end()) return 0;
   auto w = it->second->where.find(id);
-  return w == it->second->where.end() ? (FAU_t)0 : w->second;
+  return w == it->second->where.end() ? (FAU_t)0 : w->second.a;
 }
 uint64_t gxObjRepl::IdAt(const std::string &db, FAU_t a)
 {
@@ -2969,8 +2995,7 @@ uint64_t gxObjRepl::IdAt(const std::string &db, FAU_t a)
   GXOBJREPL_NO_READS_IN_FULL_SEND(0)
   auto it = p->s.dbs.find(db);
   if(it == p->s.dbs.end()) return 0;
-  auto w = it->second->who.find(a);
-  return w == it->second->who.end() ? 0 : w->second;
+  return it->second->id_at(a);
 }
 std::vector<uint64_t> gxObjRepl::Ids(const std::string &db, Which which)
 {
@@ -2980,8 +3005,9 @@ std::vector<uint64_t> gxObjRepl::Ids(const std::string &db, Which which)
   std::vector<uint64_t> v;
   auto it = p->s.dbs.find(db);
   if(it == p->s.dbs.end()) return v;
-  if(which == TOMBSTONES) v.assign(it->second->tombs.begin(), it->second->tombs.end());
-  else for(auto &w : it->second->where) if(!it->second->tombs.count(w.first)) v.push_back(w.first);
+  bool t = which == TOMBSTONES;
+  v.reserve(t ? it->second->ntombs : it->second->where.size() - it->second->ntombs);
+  for(auto &w : it->second->where) if((w.second.tomb != 0) == t) v.push_back(w.first);
   return v;
 }
 std::vector<std::string> gxObjRepl::Databases()
