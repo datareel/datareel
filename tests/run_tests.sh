@@ -33,6 +33,16 @@ check() { # check "name" command...
   fi
 }
 
+# IPv6 checks are skipped (not failed) on hosts with no IPv6, such as
+# containers; mock_servers.py listens on IPv4 there
+HAVE_IPV6=0
+python3 -c "import socket; socket.socket(socket.AF_INET6).close()" 2>/dev/null && HAVE_IPV6=1
+SKIP=0
+check_ipv6() { # check_ipv6 "name" command... : check, or skip with no IPv6
+  if [ $HAVE_IPV6 = 1 ]; then check "$@"
+  else echo "SKIP $1 (no IPv6 on this host)"; SKIP=$((SKIP+1)); fi
+}
+
 expect() { # expect "name" "text" file : the file must contain the text
   if grep -q -- "$2" "$3"; then echo "PASS $1"; PASS=$((PASS+1))
   else echo "FAIL $1: \"$2\" not in $3"; FAIL=$((FAIL+1)); fi
@@ -259,7 +269,7 @@ cd "$WORK"
 $E/tls_echo_server $PORT server.pem server.key > echo_server.log 2>&1 &
 PIDS+=($!); wait_port $PORT
 check tls_echo sh -c "printf 'hello\n' | $E/tls_echo_client localhost $PORT --ca ca.pem | grep -qx hello"
-check tls_echo_ipv6 sh -c "printf 'six\n' | $E/tls_echo_client ::1 $PORT --ca ca.pem | grep -qx six"
+check_ipv6 tls_echo_ipv6 sh -c "printf 'six\n' | $E/tls_echo_client ::1 $PORT --ca ca.pem | grep -qx six"
 check tls_echo_ipv4 sh -c "printf 'four\n' | $E/tls_echo_client 127.0.0.1 $PORT --ca ca.pem | grep -qx four"
 check tls_untrusted_refused sh -c "! printf 'x\n' | $E/tls_echo_client localhost $PORT"
 check tls_wrong_host_refused sh -c "! printf 'x\n' | $E/tls_echo_client $(hostname -f) $PORT --ca ca.pem"
@@ -301,7 +311,7 @@ check stream_blocks $E/stream_client localhost $P3 --ca ca.pem $CLIENT_OK
 expect stream_client_identity_logged "authenticated: CN=stream-client-ok SHA-256=$CLIENT_FP" stream_server.log
 check stream_no_client_cert_refused sh -c "! $E/stream_client localhost $P3 --ca ca.pem"
 check stream_wrong_client_cert_refused sh -c "! $E/stream_client localhost $P3 --ca ca.pem --cert client_bad.pem --key client_bad.key"
-check stream_blocks_ipv6 $E/stream_client ::1 $P3 --ca ca.pem $CLIENT_OK --stop
+check_ipv6 stream_blocks_ipv6 $E/stream_client ::1 $P3 --ca ca.pem $CLIENT_OK --stop
 # A stream server without client certificate settings must not start,
 # unless --open asks for an open server
 P6=$((PORT+4))
@@ -386,5 +396,5 @@ check udp_broadcast_loopback sh -c "$E/udp_broadcast recv $U --count 3 --timeout
 check udp_multicast_loopback sh -c "$E/udp_multicast recv 239.255.0.1 $((U+1)) --count 3 --timeout 10 --interface 127.0.0.1 > um.out 2>&1 & r=\$!; for i in \$(seq 50); do grep -q joined um.out && break; sleep 0.1; done; $E/udp_multicast send 239.255.0.1 $((U+1)) --count 3 --interval 50 --interface 127.0.0.1 && wait \$r && grep -q 'multicast 3' um.out && grep -q '3 datagrams received' um.out"
 check udp_recv_timeout_fails sh -c "! $E/udp_broadcast recv $((U+2)) --count 1 --timeout 1"
 
-echo "$PASS passed, $FAIL failed"
+if [ $SKIP -gt 0 ]; then echo "$PASS passed, $FAIL failed, $SKIP skipped (no IPv6)"; else echo "$PASS passed, $FAIL failed"; fi
 [ $FAIL -eq 0 ]
