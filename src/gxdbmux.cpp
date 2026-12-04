@@ -6,7 +6,7 @@
 // C++ Compiler Used: GCC
 // Produced By: DataReel Software Development Team
 // File Creation Date: 11/08/2026
-// Date Last Modified: 11/17/2026
+// Date Last Modified: 12/03/2026
 // Copyright (c) 2001-2026 DataReel Software Development
 // ----------------------------------------------------------- //
 // ------------- Program Description and Details ------------- //
@@ -592,7 +592,8 @@ void gxdMuxSession::io()
       while(in.size() - in_off >= gxWireBlockHeaderSize) {
 	gxBlockHeader gx;
 	gxWireUnpackBlockHeader(in.data() + in_off, gx);   // 11/15/2026 (beta 5): canonical
-	if(gx.block_check_word != gxCheckWord || gx.block_length > opt.max_block) {
+	// 12/03/2026: built-in types: MSVC with native types OFF found it ambiguous (C2666)
+	if(gx.block_check_word != gxCheckWord || (unsigned long long)(__ULWORD__)gx.block_length > (unsigned long long)opt.max_block) {
 	  fail_locked("bad block from the peer"); break;
 	}
 	size_t need = gxWireBlockHeaderSize + (size_t)gx.block_length;
