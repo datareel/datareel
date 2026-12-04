@@ -34,7 +34,8 @@ check() { # check "name" command...
 }
 
 # IPv6 checks are skipped (not failed) on hosts with no IPv6, such as
-# containers; mock_servers.py listens on IPv4 there
+# containers; mock_servers.py listens on IPv4 there. imap_container is
+# skipped the same way on hosts with no podman
 HAVE_IPV6=0
 python3 -c "import socket; socket.socket(socket.AF_INET6).close()" 2>/dev/null && HAVE_IPV6=1
 SKIP=0
@@ -387,7 +388,10 @@ check imap_spool_names_safe sh -c "$IM $((P4+8)) evil secret --ca ca.pem --spool
   [ \"\$(find imap_spool_evil -mindepth 1 | wc -l)\" = 1 ] && f=\$(ls imap_spool_evil) &&
   echo \"\$f\" | LC_ALL=C grep -qE '^[A-Za-z0-9_+-]{1,76}\\.txt\$' && grep -q '^Evil body' imap_spool_evil/\$f"
 # A real IMAP server (Dovecot) in a rootless container on 127.0.0.1, removed after the test
-check imap_container "$SRC/tests/imap_container_check.sh" "$E" "$WORK/imap_container" "$WORK/ca.pem" "$WORK/server.pem" "$WORK/server.key"
+# 12/04/2026: skipped (not failed) on hosts with no podman, such as containers and CI runners
+if command -v podman > /dev/null; then
+  check imap_container "$SRC/tests/imap_container_check.sh" "$E" "$WORK/imap_container" "$WORK/ca.pem" "$WORK/server.pem" "$WORK/server.key"
+else echo "SKIP imap_container (no podman on this host)"; SKIP=$((SKIP+1)); fi
 
 # 11/16/2026 (7.4): plain UDP broadcast and multicast on this host (127.255.255.255, and the group 239.255.0.1
 # on the 127.0.0.1 interface). No loopback multicast on the host is a FAIL, not a skip.
@@ -396,5 +400,5 @@ check udp_broadcast_loopback sh -c "$E/udp_broadcast recv $U --count 3 --timeout
 check udp_multicast_loopback sh -c "$E/udp_multicast recv 239.255.0.1 $((U+1)) --count 3 --timeout 10 --interface 127.0.0.1 > um.out 2>&1 & r=\$!; for i in \$(seq 50); do grep -q joined um.out && break; sleep 0.1; done; $E/udp_multicast send 239.255.0.1 $((U+1)) --count 3 --interval 50 --interface 127.0.0.1 && wait \$r && grep -q 'multicast 3' um.out && grep -q '3 datagrams received' um.out"
 check udp_recv_timeout_fails sh -c "! $E/udp_broadcast recv $((U+2)) --count 1 --timeout 1"
 
-if [ $SKIP -gt 0 ]; then echo "$PASS passed, $FAIL failed, $SKIP skipped (no IPv6)"; else echo "$PASS passed, $FAIL failed"; fi
+if [ $SKIP -gt 0 ]; then echo "$PASS passed, $FAIL failed, $SKIP skipped"; else echo "$PASS passed, $FAIL failed"; fi
 [ $FAIL -eq 0 ]
