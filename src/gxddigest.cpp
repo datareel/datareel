@@ -6,7 +6,7 @@
 // Compiler Used: MSVC, GCC
 // Produced By: DataReel Software Development Team
 // File Creation Date: 11/16/2026
-// Date Last Modified: 11/16/2026
+// Date Last Modified: 12/03/2026
 // Copyright (c) 2001-2026 DataReel Software Development
 // ----------------------------------------------------------- //
 // ------------- Program Description and Details ------------- //
@@ -134,7 +134,10 @@ int gxDatabaseDigest(const std::string &path, const std::string &kind_in, uint64
       if(gxBtreeReadHeaderDisk(&probe, bh, (FAU_t)probe.FileHeaderSize()) != gxDBASE_NO_ERROR) { err = "no B-tree header"; return -1; }
     }
     // The header's key size is SizeOfDatabaseKey(): the key and its right child pointer (an FAU)
-    if(bh.key_size <= sizeof(FAU) || bh.key_size > 65536 || bh.node_order < 2) { err = "not a B-tree index"; return -1; }
+    // 12/03/2026: built-in types on both sides: with DATAREEL_NATIVE_TYPES=OFF, MSVC
+    // finds the gx class and size_t comparisons ambiguous (C2666)
+    if((long long)(__LWORD__)bh.key_size <= (long long)sizeof(FAU) ||
+       (__LWORD__)bh.key_size > 65536 || bh.node_order < 2) { err = "not a B-tree index"; return -1; }
     size_t ks = (size_t)bh.key_size - sizeof(FAU);
     DigestKey_ k(ks);
     gxBtree bt(k, bh.node_order);
