@@ -579,8 +579,12 @@ gxvError gxVectorIndex::ReadHeader()
   if(!got) return gxv_BAD_FILE;
   if(get<unsigned>(h, hVERSION) != gxvVersion) return gxv_BAD_VERSION;
   dim = get<unsigned>(h, hDIM);
-  elem_type = (gxvElementType)get<unsigned>(h, hELEM);
-  metric = (gxvMetric)get<unsigned>(h, hMETRIC);
+  // 12/04/2026: the type and metric are checked as numbers before they
+  // become enum values (a value outside an enum's range is undefined
+  // behavior; UBSan on vix_test's damaged header)
+  unsigned file_elem = get<unsigned>(h, hELEM), file_metric = get<unsigned>(h, hMETRIC);
+  elem_type = gxvFLOAT32;
+  metric = gxvL2;
   m = get<unsigned>(h, hM);
   m0 = get<unsigned>(h, hM0);
   ef_construction = get<unsigned>(h, hEFC);
@@ -613,12 +617,14 @@ gxvError gxVectorIndex::ReadHeader()
     return gxv_BAD_FILE;
   }
   // A type from a later version: its node layout is not known here
-  if(elem_type != gxvFLOAT32 && elem_type != gxvFLOAT16 && elem_type != gxvINT8) {
+  if(file_elem != gxvFLOAT32 && file_elem != gxvFLOAT16 && file_elem != gxvINT8) {
     return gxv_UNSUPPORTED;
   }
+  elem_type = (gxvElementType)file_elem;
   vbytes = CodeBytes(elem_type, dim);
   if(node_size != nNEIGHBORS + 8 * m0 + vbytes) return gxv_BAD_FILE;
-  if(metric != gxvL2 && metric != gxvCOSINE && metric != gxvIP) return gxv_BAD_FILE;
+  if(file_metric != gxvL2 && file_metric != gxvCOSINE && file_metric != gxvIP) return gxv_BAD_FILE;
+  metric = (gxvMetric)file_metric;
   if(ef_construction == 0 || ef_construction > 100000) ef_construction = 200;
   if(node_count > gxvMaxNodes) return gxv_BAD_FILE;
   InitArrays();
