@@ -45,12 +45,23 @@ class Conn:
         self.sock = ctx.wrap_socket(self.sock, server_side=True)
         self.f = self.sock.makefile('rb')
 
+def _have_ipv6():
+    # Containers and some build hosts have no IPv6: listen on IPv4 there
+    try:
+        socket.socket(socket.AF_INET6).close()
+        return True
+    except OSError:
+        return False
+HAVE_IPV6 = _have_ipv6()
+ANY = '::' if HAVE_IPV6 else '0.0.0.0'
+
 class Server(socketserver.ThreadingMixIn, socketserver.TCPServer):
     allow_reuse_address = True
     daemon_threads = True
-    address_family = socket.AF_INET6
+    address_family = socket.AF_INET6 if HAVE_IPV6 else socket.AF_INET
     def server_bind(self):
-        self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        if HAVE_IPV6:
+            self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
         super().server_bind()
 
 def make(handler, implicit):
@@ -157,10 +168,11 @@ def ftps(c, secure):
         elif u.startswith('TYPE'):
             c.send('200 ok')
         elif u == 'EPSV':
-            pasv = socket.socket(socket.AF_INET6)
-            pasv.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+            pasv = socket.socket(socket.AF_INET6 if HAVE_IPV6 else socket.AF_INET)
+            if HAVE_IPV6:
+                pasv.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
             pasv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            pasv.bind(('::', BASE + 7)); pasv.listen(1)
+            pasv.bind((ANY, BASE + 7)); pasv.listen(1)
             c.send('229 Entering Extended Passive Mode (|||%d|)' % pasv.getsockname()[1])
         elif u.startswith('LIST') or u.startswith('NLST'):
             if not prot_p: c.send('521 PROT P required'); continue
@@ -336,7 +348,7 @@ servers = [(0, smtp, True), (1, smtp, False), (2, pop3, True), (3, pop3, False),
            (8, imap, True), (9, lambda c, s: imap(c, s, starttls_port=True), False),
            (10, imap, False)]
 for off, h, implicit in servers:
-    srv = Server(('::', BASE + off), make(h, implicit))
+    srv = Server((ANY, BASE + off), make(h, implicit))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
 print('ready', flush=True)
 threading.Event().wait()

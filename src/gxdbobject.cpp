@@ -270,8 +270,10 @@ int gxObjectService::Request(const std::string &name, bool write, uint8_t op,
     if(!g64(body, off, addr) || addr == 0) { err = "bad request"; rc = -1; break; }
     if(!object_ok(addr)) { err = "no object at that address"; rc = -1; break; }
     __ULWORD__ n = olen;
+    // 12/04/2026: length checked before the buffer is made (GCC 13 -Wfree-nonheap-object on the empty vector)
+    if(n == 0) { err = "no object at that address"; rc = -1; break; }
     std::vector<unsigned char> buf(n);
-    if(n == 0 || db->Read(buf.data(), n, (FAU_t)addr) != gxDBASE_NO_ERROR) { err = "no object at that address"; rc = -1; break; }
+    if(db->Read(buf.data(), n, (FAU_t)addr) != gxDBASE_NO_ERROR) { err = "no object at that address"; rc = -1; break; }
     pbytes(reply, buf.data(), n);
     break;
   }

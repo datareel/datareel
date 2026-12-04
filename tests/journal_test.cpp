@@ -91,7 +91,7 @@ public:
   Key(long id = -1, FAU_t a = 0) : DatabaseKeyB((char *)&d) { Set(id, a); }
   void Set(long id, FAU_t a = 0) {
     memset(&d, 0, sizeof(d));
-    if(id >= 0) snprintf(d.k, KSIZE, "%015ld", id);
+    if(id >= 0) snprintf(d.k, KSIZE, "%015ld", id % 1000000000000000L); // 15 digits (no -Wformat-truncation)
     d.addr = a;
   }
   size_t KeySize() { return sizeof(d); }
