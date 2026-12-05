@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="datareel-docs-modern">
-<title>DataReel 7.5.1 Beta 1 Release Notes</title>
+<title>DataReel 7.5.1 Release Notes</title>
 <link rel="stylesheet" href="css/datareel.css">
 <link rel="icon" href="images/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="images/datareel_icon_192.png">
@@ -18,17 +18,17 @@
   <nav class="dr-nav" aria-label="Documentation sections"><a href="index.html">Readme</a><a href="classes/classes.htm">Library</a><a href="examples/examples.htm">Examples</a><a href="utils/utils.htm">Utilities</a><a href="drcm.html">Cluster Manager</a><a href="code_review_fixes.html">Code Review</a></nav>
 </header>
 <main class="dr-main">
-<h1>DataReel 7.5.1 Beta 1 Release Notes</h1>
+<h1>DataReel 7.5.1 Release Notes</h1>
 <div class="dr-toc-title">Contents</div>
-<p class="dr-toc"><a href="#FixesIn751Beta1">Fixes in 7.5.1 beta 1</a><br>
-<a href="#FixesIn751Alpha1">Fixes in 7.5.1 alpha 1</a></p>
-<p>DataReel 7.5.1 is a bug fix release of 7.5, now in beta. More fixes will be added before the release. DataReel 7.5 (11/26/2026) is the stable release; please report problems through <a href="https://datareel.com/contact.php">https://datareel.com/contact.php</a>.</p>
+<p class="dr-toc"><a href="#FixesIn751Beta1Tag751Beta1">FIXES IN 7.5.1 BETA 1 (tag 7.5.1-beta1)</a><br>
+<a href="#FixesIn751Alpha1Tag751Alpha1">FIXES IN 7.5.1 ALPHA 1 (tag 7.5.1-alpha1)</a></p>
+<p>DataReel 7.5.1 is a bug fix release of 7.5 (11/26/2026) and the current DataReel release. It has the fixes of 7.5.1 alpha 1 and beta 1 (below) and nothing else; upgrading from 7.5 needs no code change, only a rebuild of every program that links DataReel. Please report problems through <a href="https://datareel.com/contact.php">https://datareel.com/contact.php</a>.</p>
 <p>No change touches the on-disk format, the gxStream or gxObjRepl wire formats, the gxDatabaseError values or a public header (other than the version). Files and nodes of 7.5 and 7.5.1 work together.</p>
-<h2 id="FixesIn751Beta1">Fixes in 7.5.1 beta 1</h2>
+<h2 id="FixesIn751Beta1Tag751Beta1">FIXES IN 7.5.1 BETA 1 (tag 7.5.1-beta1)</h2>
 <ul>
 <li>gxObjRepl memory (found on the OSA replication hub): each node held four in-memory maps over all its objects (address by id, id by address, version, tombstones), about 196 bytes of heap per object; a hub with ~20 million objects held 3.4 GB in them. They are now one map entry per object (address, version, tombstone flag), about 67 bytes per object measured on 2 million objects. Address-to-id lookups (link fields, IdAt()) read the record&#x27;s header and check it against the map. Forwarding stubs are kept by id, so moving or purging an object no longer visits every stub of its database. Ids() and IdAt() are faster (315 ms to 177 ms on the benchmark). The file formats and the wire are unchanged.</li>
 </ul>
-<h2 id="FixesIn751Alpha1">Fixes in 7.5.1 alpha 1</h2>
+<h2 id="FixesIn751Alpha1Tag751Alpha1">FIXES IN 7.5.1 ALPHA 1 (tag 7.5.1-alpha1)</h2>
 <p>Found by the DataReel Desktop 2.0.0 pre-release scan (GCC 13, ASan and UBSan):</p>
 <ul>
 <li>gxVectorIndex: the element type and metric in a .vix header are checked as numbers before they become enum values. A damaged header with a value outside the enums was undefined behavior; it now gives gxv_UNSUPPORTED or gxv_BAD_FILE, as the later checks always meant.</li>

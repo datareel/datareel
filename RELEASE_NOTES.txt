@@ -6,7 +6,7 @@ the per-release files RELEASE_NOTES_7.*.txt; edit those, not this file.
 
 CONTENTS
 --------
-- DataReel 7.5.1 Beta 1 Release Notes, 12/05/2026 (RELEASE_NOTES_7.5.1.txt)
+- DataReel 7.5.1 Release Notes, 12/05/2026 (RELEASE_NOTES_7.5.1.txt)
 - DataReel 7.5 Release Notes (the Python module), 11/26/2026 (RELEASE_NOTES_7.5.txt)
 - DataReel 7.4.1 Release Notes (vector extensions), 11/20/2026 (7.4: 11/17/2026) (RELEASE_NOTES_7.4.txt)
 - DataReel 7.3.3 Beta Release Notes, 11/14/2026 (RELEASE_NOTES_7.3.3.txt)
@@ -21,20 +21,21 @@ CONTENTS
 RELEASE_NOTES_7.5.1.txt
 ========================================================================
 
-DataReel 7.5.1 Beta 1 Release Notes, 12/05/2026
+DataReel 7.5.1 Release Notes, 12/05/2026
 DataReel Copyright (c) 2001-2026 DataReel Software Development
 
-DataReel 7.5.1 is a bug fix release of 7.5, now in beta. More fixes
-will be added before the release. DataReel 7.5 (11/26/2026) is the
-stable release; please report problems through
-https://datareel.com/contact.php.
+DataReel 7.5.1 is a bug fix release of 7.5 (11/26/2026) and the
+current DataReel release. It has the fixes of 7.5.1 alpha 1 and beta 1
+(below) and nothing else; upgrading from 7.5 needs no code change, only
+a rebuild of every program that links DataReel. Please report problems
+through https://datareel.com/contact.php.
 
 No change touches the on-disk format, the gxStream or gxObjRepl wire
 formats, the gxDatabaseError values or a public header (other than the
 version). Files and nodes of 7.5 and 7.5.1 work together.
 
-FIXES IN 7.5.1 BETA 1
----------------------
+FIXES IN 7.5.1 BETA 1 (tag 7.5.1-beta1)
+--------------------------------------
 - gxObjRepl memory (found on the OSA replication hub): each node held
   four in-memory maps over all its objects (address by id, id by
   address, version, tombstones), about 196 bytes of heap per object; a
@@ -47,8 +48,8 @@ FIXES IN 7.5.1 BETA 1
   are faster (315 ms to 177 ms on the benchmark). The file formats and
   the wire are unchanged.
 
-FIXES IN 7.5.1 ALPHA 1
-----------------------
+FIXES IN 7.5.1 ALPHA 1 (tag 7.5.1-alpha1)
+----------------------------------------
 Found by the DataReel Desktop 2.0.0 pre-release scan (GCC 13, ASan and
 UBSan):
 
