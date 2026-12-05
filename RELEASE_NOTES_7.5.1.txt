@@ -1,7 +1,7 @@
-DataReel 7.5.1 Alpha 1 Release Notes, 12/05/2026
+DataReel 7.5.1 Beta 1 Release Notes, 12/05/2026
 DataReel Copyright (c) 2001-2026 DataReel Software Development
 
-DataReel 7.5.1 is a bug fix release of 7.5, now in alpha. More fixes
+DataReel 7.5.1 is a bug fix release of 7.5, now in beta. More fixes
 will be added before the release. DataReel 7.5 (11/26/2026) is the
 stable release; please report problems through
 https://datareel.com/contact.php.
@@ -9,6 +9,20 @@ https://datareel.com/contact.php.
 No change touches the on-disk format, the gxStream or gxObjRepl wire
 formats, the gxDatabaseError values or a public header (other than the
 version). Files and nodes of 7.5 and 7.5.1 work together.
+
+FIXES IN 7.5.1 BETA 1
+---------------------
+- gxObjRepl memory (found on the OSA replication hub): each node held
+  four in-memory maps over all its objects (address by id, id by
+  address, version, tombstones), about 196 bytes of heap per object; a
+  hub with ~20 million objects held 3.4 GB in them. They are now one
+  map entry per object (address, version, tombstone flag), about 67
+  bytes per object measured on 2 million objects. Address-to-id lookups
+  (link fields, IdAt()) read the record's header and check it against
+  the map. Forwarding stubs are kept by id, so moving or purging an
+  object no longer visits every stub of its database. Ids() and IdAt()
+  are faster (315 ms to 177 ms on the benchmark). The file formats and
+  the wire are unchanged.
 
 FIXES IN 7.5.1 ALPHA 1
 ----------------------
