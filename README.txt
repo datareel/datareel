@@ -352,7 +352,7 @@ RELEASE HISTORY
 RELEASE_NOTES.txt has the notes of every 7.x release in one file.
 
  7.5.1 12/05/2026 Fix release: gxObjRepl uses about a third of the
-                  memory per object (OSA), gxVectorIndex checks a
+                  memory per object, gxVectorIndex checks a
                   damaged .vix header's type and metric, 0 warnings
                   with GCC 13 (RELEASE_NOTES_7.5.1.txt).
        12/05/2026 Beta 1 (tag 7.5.1-beta1): the gxObjRepl memory fix.

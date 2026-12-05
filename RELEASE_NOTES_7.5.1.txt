@@ -13,7 +13,7 @@ version). Files and nodes of 7.5 and 7.5.1 work together.
 
 FIXES IN 7.5.1 BETA 1 (tag 7.5.1-beta1)
 --------------------------------------
-- gxObjRepl memory (found on the OSA replication hub): each node held
+- gxObjRepl memory (found on a large replication hub): each node held
   four in-memory maps over all its objects (address by id, id by
   address, version, tombstones), about 196 bytes of heap per object; a
   hub with ~20 million objects held 3.4 GB in them. They are now one
