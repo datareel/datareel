@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Generated from RELEASE_NOTES_7.5.1.txt by docs/bin/txt2html.py -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="datareel-docs-modern">
+<title>DataReel 7.5.1 Alpha 1 Release Notes</title>
+<link rel="stylesheet" href="css/datareel.css">
+<link rel="icon" href="images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="images/datareel_icon_192.png">
+<link rel="apple-touch-icon" href="images/datareel_icon_apple_touch.png">
+<script src="js/datareel.js"></script>
+</head>
+<body class="dr-doc">
+<header class="dr-header">
+  <a class="dr-brand" href="index.html"><img class="dr-logo-light" src="images/datareel_logo.svg" alt="DataReel" width="173" height="48"><img class="dr-logo-dark" src="images/datareel_logo_dark.svg" alt="DataReel" width="173" height="48"><span>C++ Toolkit Documentation</span></a>
+  <nav class="dr-nav" aria-label="Documentation sections"><a href="index.html">Readme</a><a href="classes/classes.htm">Library</a><a href="examples/examples.htm">Examples</a><a href="utils/utils.htm">Utilities</a><a href="drcm.html">Cluster Manager</a><a href="code_review_fixes.html">Code Review</a></nav>
+</header>
+<main class="dr-main">
+<h1>DataReel 7.5.1 Alpha 1 Release Notes</h1>
+<div class="dr-toc-title">Contents</div>
+<p class="dr-toc"><a href="#FixesIn751Alpha1">Fixes in 7.5.1 alpha 1</a></p>
+<p>DataReel 7.5.1 is a bug fix release of 7.5, now in alpha. More fixes will be added before the release. DataReel 7.5 (11/26/2026) is the stable release; please report problems through <a href="https://datareel.com/contact.php">https://datareel.com/contact.php</a>.</p>
+<p>No change touches the on-disk format, the gxStream or gxObjRepl wire formats, the gxDatabaseError values or a public header (other than the version). Files and nodes of 7.5 and 7.5.1 work together.</p>
+<h2 id="FixesIn751Alpha1">Fixes in 7.5.1 alpha 1</h2>
+<p>Found by the DataReel Desktop 2.0.0 pre-release scan (GCC 13, ASan and UBSan):</p>
+<ul>
+<li>gxVectorIndex: the element type and metric in a .vix header are checked as numbers before they become enum values. A damaged header with a value outside the enums was undefined behavior; it now gives gxv_UNSUPPORTED or gxv_BAD_FILE, as the later checks always meant.</li>
+<li>gxObjectService::Request(): a zero-length object is refused before its buffer is made (no GCC 13 -Wfree-nonheap-object warning; same behavior).</li>
+<li>Tests: journal_salt_test frees its journal (LeakSanitizer); journal_test keys are 15 digits by construction (no -Wformat-truncation); mock_servers.py listens on IPv4 on a host with no IPv6, and run_tests.sh reports the two ::1 checks as SKIP there; imap_container is a SKIP, not a FAIL, on a host with no podman. The summary line counts the skips.</li>
+</ul>
+</main>
+<footer class="dr-footer">DataReel 7.5 &middot; Copyright (c) 2001-2026 DataReel Software Development</footer>
+</body>
+</html>

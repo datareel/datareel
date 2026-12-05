@@ -47,11 +47,14 @@ if [ -n "$pre" ]; then
 fi
 title="$title${patch:+ Patch $patch} Release Notes"
 notes="$SRC/RELEASE_NOTES_$maj.$min.txt"
+# a patch release (12/05/2026, 7.5.1) has its own notes: RELEASE_NOTES_7.5.1.txt, docs/release_notes_7_5_1.html
+ndot=$maj.$min; [ "$base" != "$maj.$min" ] && [ -f "$SRC/RELEASE_NOTES_$base.txt" ] && ndot=$base
+notes="$SRC/RELEASE_NOTES_$ndot.txt"
 if [ -f "$notes" ]; then
   first=$(head -1 "$notes")
   case "$first" in "$title"*) ;; *) say "$(basename "$notes") starts \"$first\", not \"$title\"";; esac
 fi
-html="$SRC/docs/release_notes_${maj}_${min}.html"
+html="$SRC/docs/release_notes_$(echo "$ndot" | tr . _).html"
 if [ -f "$html" ]; then
   t=$(sed -n 's:.*<title>\([^<]*\)</title>.*:\1:p' "$html" | head -1)
   case "$t" in "$title"*) ;; *) say "$(basename "$html") title \"$t\", not \"$title\"";; esac

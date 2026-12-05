@@ -21,7 +21,8 @@
 <h1>DataReel 7 Release Notes (all 7.x releases)</h1>
 <p>Every DataReel 7.x release, newest first. Each release also has its own page and text file.</p>
 <div class="dr-toc-title">Releases</div>
-<p class="dr-toc"><a href="#v7_5">DataReel 7.5 Release Notes (the Python module), 11/26/2026</a><br>
+<p class="dr-toc"><a href="#v7_5_1">DataReel 7.5.1 Alpha 1 Release Notes, 12/05/2026</a><br>
+<a href="#v7_5">DataReel 7.5 Release Notes (the Python module), 11/26/2026</a><br>
 <a href="#v7_4">DataReel 7.4.1 Release Notes (vector extensions), 11/20/2026 (7.4: 11/17/2026)</a><br>
 <a href="#v7_3_3">DataReel 7.3.3 Beta Release Notes, 11/14/2026</a><br>
 <a href="#v7_3_2">DataReel 7.3.2 Beta Release Notes, 11/14/2026</a><br>
@@ -30,6 +31,16 @@
 <a href="#v7_2">DataReel 7.2 Beta Release Notes, 10/31/2026</a><br>
 <a href="#v7_1">DataReel 7.1 Beta Release Notes, 10/31/2026</a><br>
 <a href="#v7_0">DataReel 7.0 Beta Release Notes, 10/26/2026</a></p>
+<h2 id="v7_5_1">DataReel 7.5.1 Alpha 1 Release Notes, 12/05/2026</h2>
+<p>DataReel 7.5.1 is a bug fix release of 7.5, now in alpha. More fixes will be added before the release. DataReel 7.5 (11/26/2026) is the stable release; please report problems through <a href="https://datareel.com/contact.php">https://datareel.com/contact.php</a>.</p>
+<p>No change touches the on-disk format, the gxStream or gxObjRepl wire formats, the gxDatabaseError values or a public header (other than the version). Files and nodes of 7.5 and 7.5.1 work together.</p>
+<h3 id="v7_5_1_FixesIn751Alpha1">Fixes in 7.5.1 alpha 1</h3>
+<p>Found by the DataReel Desktop 2.0.0 pre-release scan (GCC 13, ASan and UBSan):</p>
+<ul>
+<li>gxVectorIndex: the element type and metric in a .vix header are checked as numbers before they become enum values. A damaged header with a value outside the enums was undefined behavior; it now gives gxv_UNSUPPORTED or gxv_BAD_FILE, as the later checks always meant.</li>
+<li>gxObjectService::Request(): a zero-length object is refused before its buffer is made (no GCC 13 -Wfree-nonheap-object warning; same behavior).</li>
+<li>Tests: journal_salt_test frees its journal (LeakSanitizer); journal_test keys are 15 digits by construction (no -Wformat-truncation); mock_servers.py listens on IPv4 on a host with no IPv6, and run_tests.sh reports the two ::1 checks as SKIP there; imap_container is a SKIP, not a FAIL, on a host with no podman. The summary line counts the skips.</li>
+</ul>
 <h2 id="v7_5">DataReel 7.5 Release Notes (the Python module), 11/26/2026</h2>
 <p>DataReel 7.5 adds the datareel Python module, a package that installs with pip. It is built from this repository (python/) on top of 7.4.1, so everything in 7.4.1 is in it (<a href="#v7_4">RELEASE_NOTES_7.4.txt</a>, &quot;NEW IN 7.4.1&quot;). The file formats are those of 7.4; the gxStream and gxObjRepl wire formats are those of 7.4 with new fields at the end of the replication hello (7.4.1 and 7.5 nodes work together).</p>
 <p>DataReel 7.5 is the main, fully supported release. 7.4.1 is the previous 7.x release; 6.4.2 is the legacy release (bug fixes and security updates only).</p>

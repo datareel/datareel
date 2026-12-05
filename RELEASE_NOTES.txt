@@ -6,6 +6,7 @@ the per-release files RELEASE_NOTES_7.*.txt; edit those, not this file.
 
 CONTENTS
 --------
+- DataReel 7.5.1 Alpha 1 Release Notes, 12/05/2026 (RELEASE_NOTES_7.5.1.txt)
 - DataReel 7.5 Release Notes (the Python module), 11/26/2026 (RELEASE_NOTES_7.5.txt)
 - DataReel 7.4.1 Release Notes (vector extensions), 11/20/2026 (7.4: 11/17/2026) (RELEASE_NOTES_7.4.txt)
 - DataReel 7.3.3 Beta Release Notes, 11/14/2026 (RELEASE_NOTES_7.3.3.txt)
@@ -15,6 +16,41 @@ CONTENTS
 - DataReel 7.2 Beta Release Notes, 10/31/2026 (RELEASE_NOTES_7.2.txt)
 - DataReel 7.1 Beta Release Notes, 10/31/2026 (RELEASE_NOTES_7.1.txt)
 - DataReel 7.0 Beta Release Notes, 10/26/2026 (RELEASE_NOTES_7.0.txt)
+
+========================================================================
+RELEASE_NOTES_7.5.1.txt
+========================================================================
+
+DataReel 7.5.1 Alpha 1 Release Notes, 12/05/2026
+DataReel Copyright (c) 2001-2026 DataReel Software Development
+
+DataReel 7.5.1 is a bug fix release of 7.5, now in alpha. More fixes
+will be added before the release. DataReel 7.5 (11/26/2026) is the
+stable release; please report problems through
+https://datareel.com/contact.php.
+
+No change touches the on-disk format, the gxStream or gxObjRepl wire
+formats, the gxDatabaseError values or a public header (other than the
+version). Files and nodes of 7.5 and 7.5.1 work together.
+
+FIXES IN 7.5.1 ALPHA 1
+----------------------
+Found by the DataReel Desktop 2.0.0 pre-release scan (GCC 13, ASan and
+UBSan):
+
+- gxVectorIndex: the element type and metric in a .vix header are
+  checked as numbers before they become enum values. A damaged header
+  with a value outside the enums was undefined behavior; it now gives
+  gxv_UNSUPPORTED or gxv_BAD_FILE, as the later checks always meant.
+- gxObjectService::Request(): a zero-length object is refused before
+  its buffer is made (no GCC 13 -Wfree-nonheap-object warning; same
+  behavior).
+- Tests: journal_salt_test frees its journal (LeakSanitizer);
+  journal_test keys are 15 digits by construction (no
+  -Wformat-truncation); mock_servers.py listens on IPv4 on a host with
+  no IPv6, and run_tests.sh reports the two ::1 checks as SKIP there;
+  imap_container is a SKIP, not a FAIL, on a host with no podman. The
+  summary line counts the skips.
 
 ========================================================================
 RELEASE_NOTES_7.5.txt

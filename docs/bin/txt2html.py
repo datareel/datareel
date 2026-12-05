@@ -39,6 +39,7 @@ FOOT = '''</main>
 '''
 
 LINKS = {
+  'RELEASE_NOTES_7.5.1.txt': 'release_notes_7_5_1.html',
   'RELEASE_NOTES_7.5.txt': 'release_notes_7_5.html',
   'RELEASE_NOTES.txt': 'release_notes.html',
   'RELEASE_NOTES_7.4.txt': 'release_notes_7_4.html',
