@@ -134,7 +134,7 @@ Wheels: Linux x86_64, CPython 3.12, built on RHEL 9 and tested on RHEL 9 and 10.
 
 ## 3. Builds
 
-Follow `python/docs/building.md`. The short form, from the top of the source tree (tag `7.5.1`):
+Follow `python/docs/building.md`. The short form, from the top of the source tree (tag `7.5.2`):
 
 ```
 python3.12 -m pip wheel python/ --no-build-isolation --no-deps -w dist/
@@ -147,7 +147,7 @@ describes. Show the person each command first (section 0).
 ## 4. Using it in a project
 
 1. Install the wheel in the project's virtual environment:
-   `python -m pip install --no-index datareel-7.5.1-cp312-cp312-linux_x86_64.whl`.
+   `python -m pip install --no-index datareel-7.5.2-cp312-cp312-linux_x86_64.whl`.
 2. Find the store's facts: the node folder, its index spec, the C++ record struct of each database.
 3. Start from the user's manual examples: example 1 (open and list), 2 (decode), 3 (keys), 4 (vectors),
    5 (layout class and rows), 6 (follow a running node), 7 (vector files), 8 (block files), 9 (threads).

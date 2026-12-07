@@ -1,4 +1,4 @@
-DataReel 7.5.1 Readme File
+DataReel 7.5.2 Readme File
 DataReel Copyright (c) 2001-2026 DataReel Software Development
 
 https://datareel.com
@@ -46,10 +46,10 @@ rest:
 The library has no dependencies except the system TLS library
 (OpenSSL on Linux, Schannel or OpenSSL on Windows).
 
-DataReel 7.5.1, released 12/05/2026, is the current DataReel release:
+DataReel 7.5.2, released 12/06/2026, is the current DataReel release:
 bug fixes to 7.5 (11/26/2026: 7.4.1 plus the datareel Python module and
 the incremental rejoin, RELEASE_NOTES_7.5.txt); see
-RELEASE_NOTES_7.5.1.txt. 7.4.1 (11/20/2026) is the previous 7.x
+RELEASE_NOTES_7.5.2.txt and RELEASE_NOTES_7.5.1.txt. 7.4.1 (11/20/2026) is the previous 7.x
 release. DataReel 7 is the main, fully supported release line. DataReel 6
 (6.4.2) is the legacy release line: it is still supported with bug
 fixes and security updates, but gets no new features. Online documentation:
@@ -351,6 +351,9 @@ RELEASE HISTORY
 ---------------
 RELEASE_NOTES.txt has the notes of every 7.x release in one file.
 
+ 7.5.2 12/06/2026 Fix release: builds with MSVC and native types OFF
+                  (two ambiguous comparisons, C2666;
+                  RELEASE_NOTES_7.5.2.txt).
  7.5.1 12/05/2026 Fix release: gxObjRepl uses about a third of the
                   memory per object, gxVectorIndex checks a
                   damaged .vix header's type and metric, 0 warnings

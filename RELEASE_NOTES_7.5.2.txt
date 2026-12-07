@@ -1,0 +1,27 @@
+DataReel 7.5.2 Release Notes, 12/06/2026
+DataReel Copyright (c) 2001-2026 DataReel Software Development
+
+DataReel 7.5.2 is a bug fix release of 7.5.1 (12/05/2026) and the
+current DataReel release. It has one fix, for building with Microsoft
+Visual C++, and nothing else; upgrading from 7.5.1 needs no code change,
+only a rebuild of every program that links DataReel. Please report
+problems through https://datareel.com/contact.php.
+
+No change touches the on-disk format, the gxStream or gxObjRepl wire
+formats, the gxDatabaseError values or a public header (other than the
+version). Files and nodes of 7.5, 7.5.1 and 7.5.2 work together.
+
+FIXES IN 7.5.2
+--------------
+Found by the DataReel Desktop Windows build:
+
+- MSVC with DATAREEL_NATIVE_TYPES=OFF: 7.5.1 did not compile. Two
+  comparisons, in src/gxdbmux.cpp (a block length against a size_t)
+  and src/gxddigest.cpp (a B-tree key size against sizeof(FAU)), were
+  ambiguous between the gx integer class operators and the built-in
+  comparison (error C2666, MSVC 19.52, x64). Both sides are now
+  built-in types, and the checks are unchanged (the block length is
+  widened to 64 bits, so nothing is truncated). Builds with native types
+  ON (the default) and every Linux build were not affected.
+- Release testing now builds Windows with native types OFF as well as
+  ON, so this kind of break is caught before a release.

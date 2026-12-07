@@ -21,7 +21,8 @@
 <h1>DataReel 7 Release Notes (all 7.x releases)</h1>
 <p>Every DataReel 7.x release, newest first. Each release also has its own page and text file.</p>
 <div class="dr-toc-title">Releases</div>
-<p class="dr-toc"><a href="#v7_5_1">DataReel 7.5.1 Release Notes, 12/05/2026</a><br>
+<p class="dr-toc"><a href="#v7_5_2">DataReel 7.5.2 Release Notes, 12/06/2026</a><br>
+<a href="#v7_5_1">DataReel 7.5.1 Release Notes, 12/05/2026</a><br>
 <a href="#v7_5">DataReel 7.5 Release Notes (the Python module), 11/26/2026</a><br>
 <a href="#v7_4">DataReel 7.4.1 Release Notes (vector extensions), 11/20/2026 (7.4: 11/17/2026)</a><br>
 <a href="#v7_3_3">DataReel 7.3.3 Beta Release Notes, 11/14/2026</a><br>
@@ -31,6 +32,15 @@
 <a href="#v7_2">DataReel 7.2 Beta Release Notes, 10/31/2026</a><br>
 <a href="#v7_1">DataReel 7.1 Beta Release Notes, 10/31/2026</a><br>
 <a href="#v7_0">DataReel 7.0 Beta Release Notes, 10/26/2026</a></p>
+<h2 id="v7_5_2">DataReel 7.5.2 Release Notes, 12/06/2026</h2>
+<p>DataReel 7.5.2 is a bug fix release of 7.5.1 (12/05/2026) and the current DataReel release. It has one fix, for building with Microsoft Visual C++, and nothing else; upgrading from 7.5.1 needs no code change, only a rebuild of every program that links DataReel. Please report problems through <a href="https://datareel.com/contact.php">https://datareel.com/contact.php</a>.</p>
+<p>No change touches the on-disk format, the gxStream or gxObjRepl wire formats, the gxDatabaseError values or a public header (other than the version). Files and nodes of 7.5, 7.5.1 and 7.5.2 work together.</p>
+<h3 id="v7_5_2_FixesIn752">Fixes in 7.5.2</h3>
+<p>Found by the DataReel Desktop Windows build:</p>
+<ul>
+<li>MSVC with DATAREEL_NATIVE_TYPES=OFF: 7.5.1 did not compile. Two comparisons, in src/gxdbmux.cpp (a block length against a size_t) and src/gxddigest.cpp (a B-tree key size against sizeof(FAU)), were ambiguous between the gx integer class operators and the built-in comparison (error C2666, MSVC 19.52, x64). Both sides are now built-in types, and the checks are unchanged (the block length is widened to 64 bits, so nothing is truncated). Builds with native types ON (the default) and every Linux build were not affected.</li>
+<li>Release testing now builds Windows with native types OFF as well as ON, so this kind of break is caught before a release.</li>
+</ul>
 <h2 id="v7_5_1">DataReel 7.5.1 Release Notes, 12/05/2026</h2>
 <p>DataReel 7.5.1 is a bug fix release of 7.5 (11/26/2026) and the current DataReel release. It has the fixes of 7.5.1 alpha 1 and beta 1 (below) and nothing else; upgrading from 7.5 needs no code change, only a rebuild of every program that links DataReel. Please report problems through <a href="https://datareel.com/contact.php">https://datareel.com/contact.php</a>.</p>
 <p>No change touches the on-disk format, the gxStream or gxObjRepl wire formats, the gxDatabaseError values or a public header (other than the version). Files and nodes of 7.5 and 7.5.1 work together.</p>

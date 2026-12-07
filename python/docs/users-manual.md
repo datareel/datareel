@@ -14,7 +14,7 @@ object server. 6. Reference. 7. Errors and what to do. 8. Limits of 7.5.
 ## 1. Install
 
 ```
-python3.12 -m pip install --no-index datareel-7.5.1-cp312-cp312-linux_x86_64.whl
+python3.12 -m pip install --no-index datareel-7.5.2-cp312-cp312-linux_x86_64.whl
 python3.12 -c "import datareel; print(datareel.__version__, datareel.library_version())"
 ```
 

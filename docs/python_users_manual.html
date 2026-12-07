@@ -22,7 +22,7 @@
 <p>The <code>datareel</code> module reads and writes, from Python, the object databases that programs written with the DataReel C++ library keep: gxObjRepl nodes (a primary or its copy), vector index files (<code>.vix</code>) and block files (<code>.gxd</code>). Python code reads the same stores the production C++ programs write, with no C++ helper and no export file in between, and it can also be the primary that writes a node and replicates it to a C++ copy.</p>
 <p>Contents: 1. Install. 2. Ideas you need. 3. A demo node. 4. Simple examples (1 to 4). 5. Detailed examples (5 to 9). 5a. Writing from Python (examples 10 and 11). 5b. Replication from Python (example 14). 5c. The database layer: block files, B-trees, journals and vector files (examples 12 and 13). 5d. gxStream and the object server. 6. Reference. 7. Errors and what to do. 8. Limits of 7.5.</p>
 <h2 id="1Install">1. Install</h2>
-<pre>python3.12 -m pip install --no-index datareel-7.5.1-cp312-cp312-linux_x86_64.whl
+<pre>python3.12 -m pip install --no-index datareel-7.5.2-cp312-cp312-linux_x86_64.whl
 python3.12 -c &quot;import datareel; print(datareel.__version__, datareel.library_version())&quot;</pre>
 <p>The wheel runs on RHEL 9 and RHEL 10 (x86_64, CPython 3.12) and needs only the system OpenSSL 3. To build it, see <code>python/docs/building.md</code>.</p>
 <h2 id="2IdeasYouNeed">2. Ideas you need</h2>

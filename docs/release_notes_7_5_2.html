@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- Generated from RELEASE_NOTES_7.5.2.txt by docs/bin/txt2html.py -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="datareel-docs-modern">
+<title>DataReel 7.5.2 Release Notes</title>
+<link rel="stylesheet" href="css/datareel.css">
+<link rel="icon" href="images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="images/datareel_icon_192.png">
+<link rel="apple-touch-icon" href="images/datareel_icon_apple_touch.png">
+<script src="js/datareel.js"></script>
+</head>
+<body class="dr-doc">
+<header class="dr-header">
+  <a class="dr-brand" href="index.html"><img class="dr-logo-light" src="images/datareel_logo.svg" alt="DataReel" width="173" height="48"><img class="dr-logo-dark" src="images/datareel_logo_dark.svg" alt="DataReel" width="173" height="48"><span>C++ Toolkit Documentation</span></a>
+  <nav class="dr-nav" aria-label="Documentation sections"><a href="index.html">Readme</a><a href="classes/classes.htm">Library</a><a href="examples/examples.htm">Examples</a><a href="utils/utils.htm">Utilities</a><a href="drcm.html">Cluster Manager</a><a href="code_review_fixes.html">Code Review</a></nav>
+</header>
+<main class="dr-main">
+<h1>DataReel 7.5.2 Release Notes</h1>
+<div class="dr-toc-title">Contents</div>
+<p class="dr-toc"><a href="#FixesIn752">Fixes in 7.5.2</a></p>
+<p>DataReel 7.5.2 is a bug fix release of 7.5.1 (12/05/2026) and the current DataReel release. It has one fix, for building with Microsoft Visual C++, and nothing else; upgrading from 7.5.1 needs no code change, only a rebuild of every program that links DataReel. Please report problems through <a href="https://datareel.com/contact.php">https://datareel.com/contact.php</a>.</p>
+<p>No change touches the on-disk format, the gxStream or gxObjRepl wire formats, the gxDatabaseError values or a public header (other than the version). Files and nodes of 7.5, 7.5.1 and 7.5.2 work together.</p>
+<h2 id="FixesIn752">Fixes in 7.5.2</h2>
+<p>Found by the DataReel Desktop Windows build:</p>
+<ul>
+<li>MSVC with DATAREEL_NATIVE_TYPES=OFF: 7.5.1 did not compile. Two comparisons, in src/gxdbmux.cpp (a block length against a size_t) and src/gxddigest.cpp (a B-tree key size against sizeof(FAU)), were ambiguous between the gx integer class operators and the built-in comparison (error C2666, MSVC 19.52, x64). Both sides are now built-in types, and the checks are unchanged (the block length is widened to 64 bits, so nothing is truncated). Builds with native types ON (the default) and every Linux build were not affected.</li>
+<li>Release testing now builds Windows with native types OFF as well as ON, so this kind of break is caught before a release.</li>
+</ul>
+</main>
+<footer class="dr-footer">DataReel 7.5 &middot; Copyright (c) 2001-2026 DataReel Software Development</footer>
+</body>
+</html>
