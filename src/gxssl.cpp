@@ -79,6 +79,32 @@ The handshake timeout keeps a shorter socket timeout set by the caller.
 #endif
 #if !defined (__WIN32__)
 #include <arpa/inet.h> // 10/25/2026: inet_pton() for the SNI host name check
+#else
+#include <string.h>
+// 12/27/2026 (6.4.4): Windows: gxstypes.h includes winsock.h, which has
+// no inet_pton() (ws2tcpip.h needs winsock2.h), so this file did not
+// compile on Windows with OpenSSL. The SNI check only needs to know
+// whether the host is an IP address literal: IPv6 literals hold a colon,
+// which a DNS name never does, and IPv4 literals are 4 dotted decimal
+// numbers.
+static int gxssl_is_ip_literal(const char *h)
+{
+  if(!h || !*h) return 0;
+  if(strchr(h, ':')) return 1;
+  int parts = 0, digits = 0;
+  for(const char *p = h; ; p++) {
+    if(*p >= '0' && *p <= '9') {
+      if(++digits > 3) return 0;
+    }
+    else if(*p == '.' || *p == 0) {
+      if(digits == 0) return 0;
+      parts++; digits = 0;
+      if(*p == 0) break;
+    }
+    else return 0;
+  }
+  return parts == 4;
+}
 #endif
 
 // 08/06/2009: Moved gxRandom class outside of __USE_GX_SSL_EXTENSIONS__
@@ -667,10 +693,16 @@ int gxSSL::ConnectSSLSocket()
   // 10/24/2026: Send the server name (SNI) if the caller set one
   if(!host_name.is_null()) {
     // 10/25/2026: SNI is only sent for DNS names, never for IP addresses
+#if defined (__WIN32__)
+    if(!gxssl_is_ip_literal(host_name.c_str())) {
+      SSL_set_tlsext_host_name(ssl, host_name.c_str());
+    }
+#else
     unsigned char addr[16];
     if(inet_pton(AF_INET, host_name.c_str(), addr) != 1 && inet_pton(AF_INET6, host_name.c_str(), addr) != 1) {
       SSL_set_tlsext_host_name(ssl, host_name.c_str());
     }
+#endif
   }
 #if OPENSSL_VERSION_NUMBER >= 0x10100000L
   // 10/25/2026: With RequireVerifyCert() the handshake itself fails when

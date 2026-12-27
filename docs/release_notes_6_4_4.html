@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Generated from RELEASE_NOTES_6.4.4.txt by docs/bin/txt2html.py -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="datareel-docs-modern">
+<title>DataReel 6.4.4 Release Notes</title>
+<link rel="stylesheet" href="css/datareel.css">
+<link rel="icon" href="images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="images/datareel_icon_192.png">
+<link rel="apple-touch-icon" href="images/datareel_icon_apple_touch.png">
+<script src="js/datareel.js"></script>
+</head>
+<body class="dr-doc">
+<header class="dr-header">
+  <a class="dr-brand" href="index.html"><img class="dr-logo-light" src="images/datareel_logo.svg" alt="DataReel" width="173" height="48"><img class="dr-logo-dark" src="images/datareel_logo_dark.svg" alt="DataReel" width="173" height="48"><span>C++ Toolkit Documentation</span></a>
+  <nav class="dr-nav" aria-label="Documentation sections"><a href="index.html">Readme</a><a href="classes/classes.htm">Library</a><a href="examples/examples.htm">Examples</a><a href="utils/utils.htm">Utilities</a><a href="drcm.html">Cluster Manager</a><a href="code_review_fixes.html">Code Review</a></nav>
+</header>
+<main class="dr-main">
+<h1>DataReel 6.4.4 Release Notes</h1>
+<div class="dr-toc-title">Contents</div>
+<p class="dr-toc"><a href="#Changes">Changes</a><br>
+<a href="#WhyThe64To643TestsMissedIt">Why the 6.4 to 6.4.3 tests missed it</a><br>
+<a href="#Tested">Tested</a><br>
+<a href="#Upgrading">Upgrading</a></p>
+<p>DataReel 6.4.4 is a bug-fix release of the 6.4 legacy line: the gxSSL class builds on Windows with OpenSSL again. The API, the database file format and the gxStream wire format are those of 6.4.3, and everything in <a href="release_notes_6_4_3.html">RELEASE_NOTES_6.4.3.txt</a> is included. Version 6 is the legacy line: it gets bug fixes and security updates, but no new features. The shared library (Linux makefiles) is built as libdatareel.so.6.4.4.</p>
+<h2 id="Changes">Changes</h2>
+<ul>
+<li>Windows OpenSSL build (src/gxssl.cpp): the TLS server name (SNI) check added on 10/25/2026 called inet_pton() and AF_INET6, which winsock.h (the Windows socket header gxstypes.h includes) does not have, so gxssl.cpp did not compile with Visual Studio when the library or a program was built with OpenSSL (msvc_ssl.mak, USESSL=1, __USE_GX_SSL_EXTENSIONS__): gxssl.cpp(672): error C3861: &#x27;inet_pton&#x27;: identifier not found gxssl.cpp(672): error C2065: &#x27;AF_INET6&#x27;: undeclared identifier On Windows the check now uses a small IP address literal test (an IPv6 address holds a colon, which a DNS name never does; an IPv4 address is 4 dotted decimal numbers), so the server name is still sent only for DNS names, never for IP addresses. Linux and UNIX keep inet_pton(), and the native Schannel build (the Windows default) was not affected. Found by fcrypt and the Encrypted Password Database, which build gxssl.cpp with OpenSSL on Windows for their key server client.</li>
+<li>gxstypes.h is unchanged: it still includes winsock.h, so programs that include windows.h or winsock.h themselves build as before. DataReel 7 includes winsock2.h and ws2tcpip.h instead.</li>
+</ul>
+<h2 id="WhyThe64To643TestsMissedIt">Why the 6.4 to 6.4.3 tests missed it</h2>
+<p>The SNI check came into 6.4 with the TLS settings of DataReel 7.x (11/16/2026) and is in 6.4, 6.4.1, 6.4.2 and 6.4.3. Every 6.4.x Windows test built the library and the TLS examples with the default native Schannel TLS, where this code is not compiled; the OpenSSL build on Windows (msvc_ssl.mak, USESSL=1) was not built after the change, and the OpenSSL TLS tests (examples_socket/ssl_security) run on UNIX only. The 6.4 release checks (AGENTS.md, rules when changing DataReel 6.x) now build the library and the TLS examples with OpenSSL on Windows, x64 and x86, as well as with Schannel.</p>
+<h2 id="Tested">Tested</h2>
+<ul>
+<li>Linux (RHEL 10, GCC, OpenSSL 3.5): CMake and makefile builds, examples_database/run_db_tests.sh (39 passed, 0 failed) and journal/crash_test.sh (50 kill -9 rounds passed).</li>
+<li>Windows 11, Visual Studio 2026, OpenSSL 3.5.9: the library with USESSL=1 (x64 and x86) and the TLS examples https_client, ssl_verify_cert and ssl_server with USESSL=1: no errors, and no new warnings in gxssl.cpp (the x64 build keeps its two C4267 size_t warnings in the random seed code, as in 6.4.3).</li>
+</ul>
+<h2 id="Upgrading">Upgrading</h2>
+<p>No file format or API change. Recompile and relink programs against the 6.4.4 library as with every 6.x release. Windows programs that build gxssl.cpp with OpenSSL needed this release to compile.</p>
+</main>
+<footer class="dr-footer">DataReel 6.4.4 &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Documentation style updated 10/14/2026</footer>
+</body>
+</html>

@@ -17,7 +17,7 @@ file points to them instead of repeating them. When this file and the
 code disagree, the code wins: say so to the person you work for.
 
 **Release status.** DataReel 7.5 is the main, fully supported release
-(https://datareel.com/clib7/). DataReel 6.4.3 is the legacy release: it
+(https://datareel.com/clib7/). DataReel 6.4.4 is the legacy release: it
 gets bug fixes and security updates only, and no new features. New
 projects should use DataReel 7; propose 6.x only for existing 6.x code.
 
@@ -150,12 +150,12 @@ BUILDING WITH CMAKE, BUILDING WINDOWS STATIC LIBRARY and DLL).
 
 1. Download the release from
    https://datareel.com/downloads/datareel_downloads.php: the source
-   (`datareel-6.4.3.tar.gz` or `datareel-6.4.3.zip`) or, on Windows, a
-   prebuilt static library (`datareel-6.4.3-windows-x64-schannel.zip` or
+   (`datareel-6.4.4.tar.gz` or `datareel-6.4.4.zip`) or, on Windows, a
+   prebuilt static library (`datareel-6.4.4-windows-x64-schannel.zip` or
    `-x86-schannel.zip`), each with its `.sha256sum` file.
 2. Check it before unpacking, and stop if it fails:
-   `sha256sum -c datareel-6.4.3.tar.gz.sha256sum` (Linux) or
-   `Get-FileHash datareel-6.4.3.zip -Algorithm SHA256` compared with the
+   `sha256sum -c datareel-6.4.4.tar.gz.sha256sum` (Linux) or
+   `Get-FileHash datareel-6.4.4.zip -Algorithm SHA256` compared with the
    `.sha256sum` file (Windows PowerShell).
 3. Install the build tools: on RHEL `dnf install gcc-c++ make
    openssl-devel` (and `cmake` for the CMake build), run by the person;
@@ -200,7 +200,14 @@ Rules when changing DataReel 6.x itself:
   untrusted: check it against the buffer or a limit before use.
 - Mark each change in the source with a dated comment and describe it in
   the release notes, as earlier 6.x releases do.
-- Build on Linux and Windows and run the tests before committing.
+- Build on Linux and Windows and run the tests before committing. On
+  Windows build the library both ways, x64 and x86: the default Schannel
+  build and the OpenSSL build (`winslib`, `nmake -f project.mak
+  USESSL=1`, or `msvc_ssl.mak`), and the TLS examples with `USESSL=1`
+  (`examples_socket/https_client`, `ssl_verify_cert`, `ssl_server`),
+  with no new warnings in `gxssl.cpp`. Until 6.4.4 the Windows tests
+  used only Schannel, and `gxssl.cpp` did not compile with OpenSSL
+  (RELEASE_NOTES_6.4.4.txt).
 
 ## 5. AI-assisted upgrades
 
@@ -209,7 +216,7 @@ Rules when changing DataReel 6.x itself:
 The file formats are unchanged across 6.x. Some releases add class
 members, so every program that links DataReel must be recompiled and
 relinked against the new release (the release notes for each version
-say so). Read the release notes from the version in use up to 6.4.3.
+say so). Read the release notes from the version in use up to 6.4.4.
 
 ### 5.2 From 6.x to DataReel 7.4
 
@@ -264,7 +271,7 @@ cause and the fix (rule 1).
 
 | What | Command or file |
 | --- | --- |
-| Version | `version.txt`, `RELEASE_NOTES_6.4.3.txt` |
+| Version | `version.txt`, `RELEASE_NOTES_6.4.4.txt` |
 | Build settings | `env/linux.env`, the CMake cache, `USE_OPEN_SSL` |
 | Database tests | `examples_database/run_db_tests.sh` |
 | Data file check | `db_debug file` (on a copy) |

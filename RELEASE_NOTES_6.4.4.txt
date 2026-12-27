@@ -1,0 +1,61 @@
+DataReel 6.4.4 Release Notes, 12/27/2026
+DataReel version 6.4.4 (was 6.4.3)
+DataReel Copyright (c) 2001-2026 DataReel Software Development
+
+DataReel 6.4.4 is a bug-fix release of the 6.4 legacy line: the gxSSL
+class builds on Windows with OpenSSL again. The API, the database file
+format and the gxStream wire format are those of 6.4.3, and everything
+in RELEASE_NOTES_6.4.3.txt is included. Version 6 is the legacy line:
+it gets bug fixes and security updates, but no new features. The shared
+library (Linux makefiles) is built as libdatareel.so.6.4.4.
+
+CHANGES
+-------
+- Windows OpenSSL build (src/gxssl.cpp): the TLS server name (SNI)
+  check added on 10/25/2026 called inet_pton() and AF_INET6, which
+  winsock.h (the Windows socket header gxstypes.h includes) does not
+  have, so gxssl.cpp did not compile with Visual Studio when the
+  library or a program was built with OpenSSL (msvc_ssl.mak, USESSL=1,
+  __USE_GX_SSL_EXTENSIONS__):
+    gxssl.cpp(672): error C3861: 'inet_pton': identifier not found
+    gxssl.cpp(672): error C2065: 'AF_INET6': undeclared identifier
+  On Windows the check now uses a small IP address literal test (an
+  IPv6 address holds a colon, which a DNS name never does; an IPv4
+  address is 4 dotted decimal numbers), so the server name is still
+  sent only for DNS names, never for IP addresses. Linux and UNIX keep
+  inet_pton(), and the native Schannel build (the Windows default) was
+  not affected. Found by fcrypt and the Encrypted Password Database,
+  which build gxssl.cpp with OpenSSL on Windows for their key server
+  client.
+- gxstypes.h is unchanged: it still includes winsock.h, so programs
+  that include windows.h or winsock.h themselves build as before.
+  DataReel 7 includes winsock2.h and ws2tcpip.h instead.
+
+WHY THE 6.4 TO 6.4.3 TESTS MISSED IT
+------------------------------------
+The SNI check came into 6.4 with the TLS settings of DataReel 7.x
+(11/16/2026) and is in 6.4, 6.4.1, 6.4.2 and 6.4.3. Every 6.4.x Windows
+test built the library and the TLS examples with the default native
+Schannel TLS, where this code is not compiled; the OpenSSL build on
+Windows (msvc_ssl.mak, USESSL=1) was not built after the change, and
+the OpenSSL TLS tests (examples_socket/ssl_security) run on UNIX only.
+The 6.4 release checks (AGENTS.md, rules when changing DataReel 6.x)
+now build the library and the TLS examples with OpenSSL on Windows,
+x64 and x86, as well as with Schannel.
+
+TESTED
+------
+- Linux (RHEL 10, GCC, OpenSSL 3.5): CMake and makefile builds,
+  examples_database/run_db_tests.sh (39 passed, 0 failed) and
+  journal/crash_test.sh (50 kill -9 rounds passed).
+- Windows 11, Visual Studio 2026, OpenSSL 3.5.9: the library with
+  USESSL=1 (x64 and x86) and the TLS examples https_client,
+  ssl_verify_cert and ssl_server with USESSL=1: no errors, and no new
+  warnings in gxssl.cpp (the x64 build keeps its two C4267 size_t
+  warnings in the random seed code, as in 6.4.3).
+
+UPGRADING
+---------
+No file format or API change. Recompile and relink programs against
+the 6.4.4 library as with every 6.x release. Windows programs that
+build gxssl.cpp with OpenSSL needed this release to compile.

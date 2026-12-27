@@ -1,4 +1,4 @@
-DataReel 6.4.3 Readme File
+DataReel 6.4.4 Readme File
 DataReel Copyright (c) 2001-2026 DataReel Software Development
 
 https://datareel.com
@@ -268,6 +268,14 @@ and replication on the IANA-registered port 2073 (gxs-data-port).
 docs/rfc/draft-gaer-datareel-gxstream-00.txt is the protocol's
 specification, an Internet-Draft for the Independent Submission stream
 that covers DataReel 7.4 and the 6.x legacy transports.
+
+VERSION 6.4.4
+-------------
+DataReel 6.4.4, 12/27/2026, is a bug-fix release of 6.4.3: the gxSSL
+class builds on Windows with OpenSSL again (src/gxssl.cpp used
+inet_pton(), which winsock.h does not have). See
+RELEASE_NOTES_6.4.4.txt. The shared library is built as
+libdatareel.so.6.4.4.
 
 VERSION 6.4.3
 -------------
