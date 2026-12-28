@@ -6,6 +6,7 @@ the per-release files RELEASE_NOTES_7.*.txt; edit those, not this file.
 
 CONTENTS
 --------
+- DataReel 7.5.3 Release Notes, 12/28/2026 (RELEASE_NOTES_7.5.3.txt)
 - DataReel 7.5.2 Release Notes, 12/06/2026 (RELEASE_NOTES_7.5.2.txt)
 - DataReel 7.5.1 Release Notes, 12/05/2026 (RELEASE_NOTES_7.5.1.txt)
 - DataReel 7.5 Release Notes (the Python module), 11/26/2026 (RELEASE_NOTES_7.5.txt)
@@ -17,6 +18,46 @@ CONTENTS
 - DataReel 7.2 Beta Release Notes, 10/31/2026 (RELEASE_NOTES_7.2.txt)
 - DataReel 7.1 Beta Release Notes, 10/31/2026 (RELEASE_NOTES_7.1.txt)
 - DataReel 7.0 Beta Release Notes, 10/26/2026 (RELEASE_NOTES_7.0.txt)
+
+========================================================================
+RELEASE_NOTES_7.5.3.txt
+========================================================================
+
+DataReel 7.5.3 Release Notes, 12/28/2026
+DataReel Copyright (c) 2001-2026 DataReel Software Development
+
+DataReel 7.5.3 is a bug fix release of 7.5.2 (12/06/2026) and the
+current DataReel release. It has one TLS fix and new Windows release
+checks; upgrading from 7.5.2 needs no code change, only a rebuild of
+every program that links DataReel. Please report problems through
+https://datareel.com/contact.php.
+
+No change touches the on-disk format, the gxStream or gxObjRepl wire
+formats, the gxDatabaseError values or a public header (other than the
+version). Files and nodes of 7.5, 7.5.1, 7.5.2 and 7.5.3 work together.
+
+FIXES IN 7.5.3
+--------------
+- TLS server name (SNI), OpenSSL builds: gxSSL::ConnectSSLSocket()
+  sent the host name as the server name even when it was an IPv4 or
+  IPv6 address literal ("127.0.0.1", "::1"), which RFC 6066 (section 3)
+  does not allow and some servers refuse. The server name is now sent
+  only for DNS names, as DataReel 6.4.x does. Connections by IP address
+  still check the certificate against that address. Schannel builds
+  were not changed. tests/tls_key_test checks a DNS name is sent and
+  IPv4 and IPv6 literals are not.
+
+RELEASE CHECKS
+--------------
+- Windows release testing now builds both TLS backends, Schannel (the
+  default) and OpenSSL, for x64 and x86, with the examples and tests,
+  and runs tests/run_tests_win.sh on each (AGENTS.md, "rules when
+  changing DataReel 7.x"; the commands are in docs/ai/building.md,
+  Windows release checks). DataReel 6.4.4 (12/27/2026) fixed a Windows
+  OpenSSL compile error in 6.4.x that Schannel-only testing missed; 7.5
+  was not affected.
+- KNOWN_ISSUES.md lists the x86 vix_test f16 check, which always fails
+  on 32-bit Windows (x87, test code only).
 
 ========================================================================
 RELEASE_NOTES_7.5.2.txt

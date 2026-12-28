@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Generated from RELEASE_NOTES_7.5.3.txt by docs/bin/txt2html.py -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="datareel-docs-modern">
+<title>DataReel 7.5.3 Release Notes</title>
+<link rel="stylesheet" href="css/datareel.css">
+<link rel="icon" href="images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="images/datareel_icon_192.png">
+<link rel="apple-touch-icon" href="images/datareel_icon_apple_touch.png">
+<script src="js/datareel.js"></script>
+</head>
+<body class="dr-doc">
+<header class="dr-header">
+  <a class="dr-brand" href="index.html"><img class="dr-logo-light" src="images/datareel_logo.svg" alt="DataReel" width="173" height="48"><img class="dr-logo-dark" src="images/datareel_logo_dark.svg" alt="DataReel" width="173" height="48"><span>C++ Toolkit Documentation</span></a>
+  <nav class="dr-nav" aria-label="Documentation sections"><a href="index.html">Readme</a><a href="classes/classes.htm">Library</a><a href="examples/examples.htm">Examples</a><a href="utils/utils.htm">Utilities</a><a href="drcm.html">Cluster Manager</a><a href="code_review_fixes.html">Code Review</a></nav>
+</header>
+<main class="dr-main">
+<h1>DataReel 7.5.3 Release Notes</h1>
+<div class="dr-toc-title">Contents</div>
+<p class="dr-toc"><a href="#FixesIn753">Fixes in 7.5.3</a><br>
+<a href="#ReleaseChecks">Release checks</a></p>
+<p>DataReel 7.5.3 is a bug fix release of 7.5.2 (12/06/2026) and the current DataReel release. It has one TLS fix and new Windows release checks; upgrading from 7.5.2 needs no code change, only a rebuild of every program that links DataReel. Please report problems through <a href="https://datareel.com/contact.php">https://datareel.com/contact.php</a>.</p>
+<p>No change touches the on-disk format, the gxStream or gxObjRepl wire formats, the gxDatabaseError values or a public header (other than the version). Files and nodes of 7.5, 7.5.1, 7.5.2 and 7.5.3 work together.</p>
+<h2 id="FixesIn753">Fixes in 7.5.3</h2>
+<ul>
+<li>TLS server name (SNI), OpenSSL builds: gxSSL::ConnectSSLSocket() sent the host name as the server name even when it was an IPv4 or IPv6 address literal (&quot;127.0.0.1&quot;, &quot;::1&quot;), which RFC 6066 (section 3) does not allow and some servers refuse. The server name is now sent only for DNS names, as DataReel 6.4.x does. Connections by IP address still check the certificate against that address. Schannel builds were not changed. tests/tls_key_test checks a DNS name is sent and IPv4 and IPv6 literals are not.</li>
+</ul>
+<h2 id="ReleaseChecks">Release checks</h2>
+<ul>
+<li>Windows release testing now builds both TLS backends, Schannel (the default) and OpenSSL, for x64 and x86, with the examples and tests, and runs tests/run_tests_win.sh on each (<a href="../AGENTS.md">AGENTS.md</a>, &quot;rules when changing DataReel 7.x&quot;; the commands are in docs/ai/building.md, Windows release checks). DataReel 6.4.4 (12/27/2026) fixed a Windows OpenSSL compile error in 6.4.x that Schannel-only testing missed; 7.5 was not affected.</li>
+<li>KNOWN_ISSUES.md lists the x86 vix_test f16 check, which always fails on 32-bit Windows (x87, test code only).</li>
+</ul>
+</main>
+<footer class="dr-footer">DataReel 7.5 &middot; Copyright (c) 2001-2026 DataReel Software Development</footer>
+</body>
+</html>
