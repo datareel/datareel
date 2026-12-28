@@ -71,6 +71,11 @@ bug.
 
 ## Test harness notes
 
+- Windows 32-bit (x86) builds only: `vix_test` in
+  `tests/run_tests_win.sh` always fails "f16 table decode differs from the
+  scalar one" (x87 floating point and signalling NaN patterns; test
+  only, the same in 7.5, 7.5.1 and 7.5.2, with Schannel or OpenSSL).
+
 - `gxdbmux_test` run by itself needs `GXDBMUX_PKI=DIR`, where DIR is a
   folder made by
   `utils/objrepl/objrepl_certs.sh DIR --copy-host 127.0.0.1 --apply`.

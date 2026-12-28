@@ -280,6 +280,15 @@ cmake -S . -B /tmp/dr-off -DDATAREEL_64BIT_DATABASE=ON -DDATAREEL_NATIVE_TYPES=O
 cmake --build /tmp/dr-off -j && tests/run_tests.sh /tmp/dr-off
 ```
 
+- On Windows (12/28/2026, after DataReel 6.4.4) build both TLS backends,
+  x64 and x86 (`-A x64` and `-A Win32`): Schannel (the default) and
+  OpenSSL (`-DDATAREEL_SSL=OPENSSL -DOPENSSL_ROOT_DIR=...`), the
+  library with the examples and tests, and run `tests/run_tests_win.sh`
+  on each. No new warnings in `gxssl.cpp` or the TLS examples. The 6.4.x
+  Windows tests built only Schannel, where `gxssl.cpp` is not compiled,
+  and missed a Windows OpenSSL compile error until 6.4.4. The commands
+  are in `docs/ai/building.md` (Windows release checks).
+
 - If you change a sample in `docs/ai/samples`, or this file, run
   `python3 docs/bin/make_ai_docs.py` to update the guides, `llms.txt`
   and `llms-full.txt`.

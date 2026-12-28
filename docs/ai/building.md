@@ -27,6 +27,30 @@ rem OpenSSL instead of Schannel:
 rem   -DDATAREEL_SSL=OPENSSL -DOPENSSL_ROOT_DIR=C:/openssl64
 ```
 
+Windows release checks (12/28/2026): build both TLS backends, x64 and
+x86, with the examples and tests, and run the Windows test script on
+each. `gxssl.cpp` is only compiled in the OpenSSL build, so a
+Schannel-only test does not see it.
+
+```bat
+rem x64 (64-bit engine) and x86 (32-bit engine), Schannel then OpenSSL
+cmake -S . -B b-x64 -A x64
+cmake -S . -B b-x86 -A Win32 -DDATAREEL_64BIT_DATABASE=OFF
+cmake -S . -B b-x64-ssl -A x64 -DDATAREEL_SSL=OPENSSL -DOPENSSL_ROOT_DIR=C:/openssl64 -DOPENSSL_USE_STATIC_LIBS=TRUE
+cmake -S . -B b-x86-ssl -A Win32 -DDATAREEL_64BIT_DATABASE=OFF -DDATAREEL_SSL=OPENSSL -DOPENSSL_ROOT_DIR=C:/openssl32 -DOPENSSL_USE_STATIC_LIBS=TRUE
+for %d in (b-x64 b-x86 b-x64-ssl b-x86-ssl) do cmake --build %d --config Release
+```
+
+```sh
+# Git Bash, for each build folder: CERT_DIR holds the test certificates
+# (see the header of tests/run_tests_win.sh); MOCK_PORT is optional
+tests/run_tests_win.sh b-x64-ssl Release CERT_DIR [MOCK_PORT]
+```
+
+Every check must pass, except the 32-bit `vix_test` f16 table check
+(KNOWN_ISSUES.md), and the build logs must have no new warnings in
+`gxssl.cpp` or the TLS examples.
+
 ## Options
 
 | Option | Default | Meaning |
