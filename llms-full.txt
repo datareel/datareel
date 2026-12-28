@@ -1641,8 +1641,11 @@ for %d in (b-x64 b-x86 b-x64-ssl b-x86-ssl) do cmake --build %d --config Release
 
 ```sh
 # Git Bash, for each build folder: CERT_DIR holds the test certificates
-# (see the header of tests/run_tests_win.sh); MOCK_PORT is optional
-tests/run_tests_win.sh b-x64-ssl Release CERT_DIR [MOCK_PORT]
+# (see the header of tests/run_tests_win.sh); MOCK_PORT is optional.
+# BUILD_DIR must be an absolute path: the script changes folder.
+for d in b-x64 b-x86 b-x64-ssl b-x86-ssl; do
+  tests/run_tests_win.sh "$PWD/$d" Release CERT_DIR [MOCK_PORT]
+done
 ```
 
 Every check must pass, except the 32-bit `vix_test` f16 table check
