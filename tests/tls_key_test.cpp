@@ -10,6 +10,7 @@
 // PEM key on both sides; a client certificate that is not allowed is refused; two servers with the same certificate,
 // one closed while the other keeps serving (7.3 gave both the same stored key name, so closing one deleted the other's
 // key); with Schannel, where each key is kept (KeyStorage()). Prints PASS/FAIL lines; exit 0 when all pass.
+// 12/28/2026 (7.5.3, OpenSSL builds): the client sends the server name (SNI) for a DNS name, never for an IP address.
 #include "gxdlcode.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,6 +23,9 @@
 #include <windows.h>
 #endif
 #include "gxstls.h"
+#if !defined (__USE_GX_SCHANNEL__)
+#include <openssl/ssl.h>
+#endif
 
 using namespace datareel;
 
@@ -75,6 +79,31 @@ static bool client(const std::string &d, int port, bool with_cert, const std::st
   return true;
 }
 
+#if !defined (__USE_GX_SCHANNEL__)
+// 12/28/2026 (7.5.3): The server name each handshake sent, "-" for none
+static std::vector<std::string> g_sni;
+static int sni_seen(SSL *s, int *, void *)
+{
+  const char *n = SSL_get_servername(s, TLSEXT_NAMETYPE_host_name);
+  g_sni.push_back(n ? n : "-");
+  return SSL_TLSEXT_ERR_OK;
+}
+// Connect over 127.0.0.1 and start TLS with HOST as the server name (no certificate check)
+static bool sni_client(int port, const std::string &host, std::string &err)
+{
+  gxSocket s;
+  if(s.Connect("127.0.0.1", port, 15) != 0) { err = "TCP connect failed"; return false; }
+  gxsTLSConnection c;
+  c.SetTimeout(15);
+  c.SetVerifyPeer(false);
+  if(c.AttachClient(std::move(s), host) != 0) { err = c.Error(); return false; }
+  std::string got;
+  if(c.SendLine("sni") < 0 || !c.ReadLine(got)) { err = c.Error(); return false; }
+  c.Close();
+  return true;
+}
+#endif
+
 static int run_checks(const std::string &d, int base)
 {
   std::string got, err, st;
@@ -118,6 +147,25 @@ static int run_checks(const std::string &d, int base)
     }
     a.stop(); b.stop();
   }
+#if !defined (__USE_GX_SCHANNEL__)
+  // 8-10: (7.5.3) SNI for a DNS name, none for IPv4 and IPv6 address literals
+  {
+    EchoServer s;
+    bool ok = s.start(d, base + 4, false, 3);
+    check(ok, "a server for the SNI checks starts" + (ok ? "" : ": " + s.err));
+    if(ok) {
+      SSL_CTX_set_tlsext_servername_callback((SSL_CTX *)s.srv.TLS().GetCTX(), sni_seen);
+      bool c1 = sni_client(s.port, "sni-test.example", err);
+      bool c2 = sni_client(s.port, "127.0.0.1", err);
+      bool c3 = sni_client(s.port, "::1", err);
+      s.stop();
+      check(c1 && g_sni.size() >= 1 && g_sni[0] == "sni-test.example", "a DNS name is sent as the server name (SNI)" + (c1 ? "" : ": " + err));
+      check(c2 && g_sni.size() >= 2 && g_sni[1] == "-", "no server name is sent for an IPv4 address" + (c2 ? (g_sni.size() >= 2 ? " (got " + g_sni[1] + ")" : "") : ": " + err));
+      check(c3 && g_sni.size() >= 3 && g_sni[2] == "-", "no server name is sent for an IPv6 address" + (c3 ? (g_sni.size() >= 3 ? " (got " + g_sni[2] + ")" : "") : ": " + err));
+    }
+    else s.stop();
+  }
+#endif
   out(std::to_string(g_pass) + " passed, " + std::to_string(g_fail) + " failed");
   return g_fail ? 1 : 0;
 }

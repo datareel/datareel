@@ -253,8 +253,16 @@ int gxSSL::ConnectSSLSocket()
 {
   if(is_ssl_null()) return ssl_error;
   // 10/24/2026: Send the server name (SNI) if the caller set one
+  // 12/28/2026 (7.5.3): Only for DNS names, never for an IP address
+  // literal (RFC 6066 section 3), as DataReel 6.4.x does. 7.5.2 and
+  // older sent "127.0.0.1" or "::1" as the server name, which some
+  // servers refuse.
   if(!host_name.empty()) {
-    SSL_set_tlsext_host_name(ssl, host_name.c_str());
+    unsigned char addr[16];
+    if(inet_pton(AF_INET, host_name.c_str(), addr) != 1 &&
+       inet_pton(AF_INET6, host_name.c_str(), addr) != 1) {
+      SSL_set_tlsext_host_name(ssl, host_name.c_str());
+    }
   }
   if(check_ssl_error(SSL_connect(ssl)) != SSL_ERROR_NONE) {
     return ssl_error;
