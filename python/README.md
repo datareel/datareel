@@ -5,7 +5,7 @@ or an export file. A Python program can also write: it can be a gxObjRepl primar
 C++ copy.
 
 ```
-pip install datareel-7.5.3-cp312-cp312-linux_x86_64.whl
+pip install datareel-7.5.4-cp312-cp312-linux_x86_64.whl
 ```
 
 ```python

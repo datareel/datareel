@@ -1,4 +1,4 @@
-DataReel 7.5.3 Readme File
+DataReel 7.5.4 Readme File
 DataReel Copyright (c) 2001-2026 DataReel Software Development
 
 https://datareel.com
@@ -46,18 +46,18 @@ rest:
 The library has no dependencies except the system TLS library
 (OpenSSL on Linux, Schannel or OpenSSL on Windows).
 
-DataReel 7.5.3, released 12/28/2026, is the current DataReel release:
+DataReel 7.5.4, released 12/30/2026, is the current DataReel release:
 bug fixes to 7.5 (11/26/2026: 7.4.1 plus the datareel Python module and
 the incremental rejoin, RELEASE_NOTES_7.5.txt); see
-RELEASE_NOTES_7.5.3.txt, RELEASE_NOTES_7.5.2.txt and RELEASE_NOTES_7.5.1.txt. 7.4.1 (11/20/2026) is the previous 7.x
+RELEASE_NOTES_7.5.4.txt, RELEASE_NOTES_7.5.3.txt, RELEASE_NOTES_7.5.2.txt and RELEASE_NOTES_7.5.1.txt. 7.4.1 (11/20/2026) is the previous 7.x
 release. DataReel 7 is the main, fully supported release line. DataReel 6
-(6.4.4) is the legacy release line: it is still supported with bug
+(6.4.5) is the legacy release line: it is still supported with bug
 fixes and security updates, but gets no new features. Online documentation:
 https://datareel.com/clib7/ (Version 7) and https://datareel.com/clib/
 (Version 6, legacy).
 
 README.md is a short overview of DataReel and its two release tracks:
-DataReel 7.x (main) and DataReel 6.4.4 (legacy).
+DataReel 7.x (main) and DataReel 6.4.5 (legacy).
 
 The DataReel development package was produced by independent work and
 contract work released to the public through non-exclusive license
@@ -351,6 +351,10 @@ RELEASE HISTORY
 ---------------
 RELEASE_NOTES.txt has the notes of every 7.x release in one file.
 
+ 7.5.4 12/30/2026 Security fix release: no use after free when a
+                  multiplex channel number is reused; multiplex
+                  limits; Python offset checks
+                  (RELEASE_NOTES_7.5.4.txt).
  7.5.3 12/28/2026 Fix release: no TLS server name (SNI) for an IP
                   address; Windows release checks build OpenSSL
                   too (RELEASE_NOTES_7.5.3.txt).

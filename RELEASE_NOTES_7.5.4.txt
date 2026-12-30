@@ -1,0 +1,58 @@
+DataReel 7.5.4 Release Notes, 12/30/2026
+DataReel Copyright (c) 2001-2026 DataReel Software Development
+
+DataReel 7.5.4 is a security and bug fix release of 7.5.3 (12/28/2026)
+and the current DataReel release. Upgrading from 7.5.3 needs no code
+change, only a rebuild of every program that links DataReel. Programs
+that serve the object database over the multiplex (object_server, the
+vector search service, gxObjectService::ServeChannel()) should upgrade.
+Please report problems through https://datareel.com/contact.php.
+
+No change touches the on-disk format, the gxStream, multiplex or
+gxObjRepl wire formats, the gxDatabaseError values or the layout of a
+public class. gxdbmux.h adds limit constants. Files and nodes of 7.5,
+7.5.1, 7.5.2, 7.5.3 and 7.5.4 work together.
+
+These were found by a code and security review of 7.5.3 on 12/30/2026
+(AddressSanitizer, the clang static analyzer and code reading).
+
+SECURITY FIXES IN 7.5.4
+-----------------------
+- Multiplex (gxdMuxSession, gxdbmux.cpp): a peer that closed a channel
+  and opened the same channel number again, in one write, freed the
+  channel while the accepting side still waited on it in Receive(),
+  Send() or Open() (heap use after free: a crash or heap corruption in
+  the server). An open the server refused freed it the same way. The
+  peer has to pass the server's mutual TLS check, but an honest client
+  that reuses a channel number could crash the server too. A caller
+  now holds its channel until its call returns; the old channel's call
+  returns -1 and the new channel is accepted as before. Affects 7.3.1
+  and later; DataReel 6.x has no multiplex.
+- Multiplex limits: a peer could make a session hold memory and
+  threads without end. A session now has at most gxdMUX_MAX_CHANNELS
+  (4096) channels open at once (more are refused with "too many
+  channels"), drops closed channels that nothing waits on, keeps at
+  most gxdMUX_MAX_QUEUED_FRAMES (65536) frames in one channel's queue
+  (more DATA frames close that channel), ends the session when more
+  than gxdMUX_MAX_CTRL_FRAMES (65536) control frames wait to be sent
+  (a peer that sends but does not read), and ReceiveMessage() refuses
+  a message over gxdMUX_MAX_MESSAGE (256 MB) and closes the channel.
+
+FIXES IN 7.5.4
+--------------
+- Python: Database.write(address, data, offset) and
+  Database.write_static(data, offset) added the offset and the length
+  before the bounds check, so an offset near 2**64 wrapped around and
+  the write landed before the object (on its block header) or on the
+  file header. Both now check the offset and the length separately.
+- gxDatabase::CalcChecksum() freed its buffer only when the database
+  was open (a memory leak otherwise).
+
+TESTS
+-----
+- New tests/mux_channel_test (run_tests.sh and run_tests_win.sh):
+  close and reopen of a channel a caller waits on, closed channels
+  dropped, the channel limit and the frame limit. With
+  AddressSanitizer, its first check reports the use after free on
+  7.5.3.
+- Python tests: the two offset checks.

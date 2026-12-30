@@ -8,8 +8,8 @@ There are two release tracks:
 
 | Track | For | API |
 |---|---|---|
-| **DataReel 7.x** (7.5.3, released 12/28/2026: the main, fully supported release, a bug fix release of 7.5; 7.4.1 is the previous release) | New projects, modern C++ pipelines, Python programs, AI-assisted development | Database, vector index, sockets, replication, on standard C++ (`std::`), and the `datareel` Python package |
-| **DataReel 6.4.4** (the legacy release: bug fixes and security updates only, no new features) | Existing 6.x systems where moving to 7.x is too large a rewrite | The full 6.x API plus the vector index and replication, backported |
+| **DataReel 7.x** (7.5.4, released 12/30/2026: the main, fully supported release, a bug fix release of 7.5; 7.4.1 is the previous release) | New projects, modern C++ pipelines, Python programs, AI-assisted development | Database, vector index, sockets, replication, on standard C++ (`std::`), and the `datareel` Python package |
+| **DataReel 6.4.5** (the legacy release: bug fixes and security updates only, no new features) | Existing 6.x systems where moving to 7.x is too large a rewrite | The full 6.x API plus the vector index and replication, backported |
 
 Online documentation: [Version 7](https://datareel.com/clib7/) and [Version 6 (legacy)](https://datareel.com/clib/).
 
@@ -123,7 +123,7 @@ with simple and detailed examples, the [build guide](python/docs/building.md),
 [python/AGENTS.md](python/AGENTS.md) for AI-assisted work and
 [RELEASE_NOTES_7.5.txt](RELEASE_NOTES_7.5.txt).
 
-## DataReel 6.4.4: the legacy version
+## DataReel 6.4.5: the legacy version
 
 ### Why
 
@@ -154,5 +154,5 @@ DataReel 6.4 keeps the full 6.x API and adds the main 7.x data features:
 
 | Release | Use it for | API | Main features |
 |---|---|---|---|
-| **DataReel 6.4.4** | Existing 6.x systems (DRCM, file encryption, password database) | Full 6.x API plus the backported features | Backward compatible; vector index and replication |
+| **DataReel 6.4.5** | Existing 6.x systems (DRCM, file encryption, password database) | Full 6.x API plus the backported features | Backward compatible; vector index and replication |
 | **DataReel 7.x** | New builds, modern C++ pipelines, AI-assisted development (for example market anomaly databases) | Database, vector, sockets and replication | Lean modern C++, OODB plus vector search, database sockets, replication |

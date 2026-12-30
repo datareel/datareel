@@ -21,7 +21,8 @@
 <h1>DataReel 7 Release Notes (all 7.x releases)</h1>
 <p>Every DataReel 7.x release, newest first. Each release also has its own page and text file.</p>
 <div class="dr-toc-title">Releases</div>
-<p class="dr-toc"><a href="#v7_5_3">DataReel 7.5.3 Release Notes, 12/28/2026</a><br>
+<p class="dr-toc"><a href="#v7_5_4">DataReel 7.5.4 Release Notes, 12/30/2026</a><br>
+<a href="#v7_5_3">DataReel 7.5.3 Release Notes, 12/28/2026</a><br>
 <a href="#v7_5_2">DataReel 7.5.2 Release Notes, 12/06/2026</a><br>
 <a href="#v7_5_1">DataReel 7.5.1 Release Notes, 12/05/2026</a><br>
 <a href="#v7_5">DataReel 7.5 Release Notes (the Python module), 11/26/2026</a><br>
@@ -33,6 +34,25 @@
 <a href="#v7_2">DataReel 7.2 Beta Release Notes, 10/31/2026</a><br>
 <a href="#v7_1">DataReel 7.1 Beta Release Notes, 10/31/2026</a><br>
 <a href="#v7_0">DataReel 7.0 Beta Release Notes, 10/26/2026</a></p>
+<h2 id="v7_5_4">DataReel 7.5.4 Release Notes, 12/30/2026</h2>
+<p>DataReel 7.5.4 is a security and bug fix release of 7.5.3 (12/28/2026) and the current DataReel release. Upgrading from 7.5.3 needs no code change, only a rebuild of every program that links DataReel. Programs that serve the object database over the multiplex (object_server, the vector search service, gxObjectService::ServeChannel()) should upgrade. Please report problems through <a href="https://datareel.com/contact.php">https://datareel.com/contact.php</a>.</p>
+<p>No change touches the on-disk format, the gxStream, multiplex or gxObjRepl wire formats, the gxDatabaseError values or the layout of a public class. gxdbmux.h adds limit constants. Files and nodes of 7.5, 7.5.1, 7.5.2, 7.5.3 and 7.5.4 work together.</p>
+<p>These were found by a code and security review of 7.5.3 on 12/30/2026 (AddressSanitizer, the clang static analyzer and code reading).</p>
+<h3 id="v7_5_4_SecurityFixesIn754">Security fixes in 7.5.4</h3>
+<ul>
+<li>Multiplex (gxdMuxSession, gxdbmux.cpp): a peer that closed a channel and opened the same channel number again, in one write, freed the channel while the accepting side still waited on it in Receive(), Send() or Open() (heap use after free: a crash or heap corruption in the server). An open the server refused freed it the same way. The peer has to pass the server&#x27;s mutual TLS check, but an honest client that reuses a channel number could crash the server too. A caller now holds its channel until its call returns; the old channel&#x27;s call returns -1 and the new channel is accepted as before. Affects 7.3.1 and later; DataReel 6.x has no multiplex.</li>
+<li>Multiplex limits: a peer could make a session hold memory and threads without end. A session now has at most gxdMUX_MAX_CHANNELS (4096) channels open at once (more are refused with &quot;too many channels&quot;), drops closed channels that nothing waits on, keeps at most gxdMUX_MAX_QUEUED_FRAMES (65536) frames in one channel&#x27;s queue (more DATA frames close that channel), ends the session when more than gxdMUX_MAX_CTRL_FRAMES (65536) control frames wait to be sent (a peer that sends but does not read), and ReceiveMessage() refuses a message over gxdMUX_MAX_MESSAGE (256 MB) and closes the channel.</li>
+</ul>
+<h3 id="v7_5_4_FixesIn754">Fixes in 7.5.4</h3>
+<ul>
+<li>Python: Database.write(address, data, offset) and Database.write_static(data, offset) added the offset and the length before the bounds check, so an offset near 2**64 wrapped around and the write landed before the object (on its block header) or on the file header. Both now check the offset and the length separately.</li>
+<li>gxDatabase::CalcChecksum() freed its buffer only when the database was open (a memory leak otherwise).</li>
+</ul>
+<h3 id="v7_5_4_Tests">Tests</h3>
+<ul>
+<li>New tests/mux_channel_test (run_tests.sh and run_tests_win.sh): close and reopen of a channel a caller waits on, closed channels dropped, the channel limit and the frame limit. With AddressSanitizer, its first check reports the use after free on 7.5.3.</li>
+<li>Python tests: the two offset checks.</li>
+</ul>
 <h2 id="v7_5_3">DataReel 7.5.3 Release Notes, 12/28/2026</h2>
 <p>DataReel 7.5.3 is a bug fix release of 7.5.2 (12/06/2026) and the current DataReel release. It has one TLS fix and new Windows release checks; upgrading from 7.5.2 needs no code change, only a rebuild of every program that links DataReel. Please report problems through <a href="https://datareel.com/contact.php">https://datareel.com/contact.php</a>.</p>
 <p>No change touches the on-disk format, the gxStream or gxObjRepl wire formats, the gxDatabaseError values or a public header (other than the version). Files and nodes of 7.5, 7.5.1, 7.5.2 and 7.5.3 work together.</p>
