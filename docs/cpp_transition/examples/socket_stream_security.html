@@ -1073,20 +1073,10 @@ cmake --build build-modern --target socket_stream_security
 ./build-modern/socket_stream_security
 # or without CMake:
 g++ -std=c++20 -pthread -o socket_stream_security examples_modern/socket/stream_security/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">PASS request: a 4 GB block announcement is refused
-PASS sized: a block over the maximum is refused
-PASS magic: a bad header is refused
-PASS short: a block cut short is an error
-PASS result64: a 64-bit file address round trips
-PASS plain: blocks of 0, 1 and 4096 bytes round trip
-All checks passed
-</pre>
 
 <nav class="ct-pager"><a href="socket_stream_fuzz_fuzz_stream.html">&larr; socket_stream_fuzz_fuzz_stream</a><a href="socket_tcp_send_file.html">socket_tcp_send_file &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

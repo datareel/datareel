@@ -248,38 +248,10 @@ cmake --build build-modern --target threads_deadlock_posix_testing
 ./build-modern/threads_deadlock_posix_testing
 # or without CMake:
 g++ -std=c++11 -pthread -o threads_deadlock_posix_testing examples_modern/threads/deadlock_posix_testing/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">Test number 1
-Thread 0 accessing shared resource
-Thread 1 accessing shared resource
-Thread 3 accessing shared resource
-Thread 4 accessing shared resource
-Final value = 4
-
-Test number 2
-In thread 0 mutex owner is dead, took ownership
-Thread 0 accessing shared resource
-Thread 1 accessing shared resource
-In thread 3 mutex owner is dead, took ownership
-Thread 3 accessing shared resource
-Thread 4 accessing shared resource
-Final value = 4
-
-Test number 3
-Thread 0 accessing shared resource
-Thread 1 accessing shared resource
-In thread 3 mutex owner is dead, took ownership
-Thread 3 accessing shared resource
-Thread 4 accessing shared resource
-Final value = 4
-
-Exiting program
-</pre>
 
 <nav class="ct-pager"><a href="threads_deadlock2.html">&larr; threads_deadlock2</a><a href="threads_destroy.html">threads_destroy &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

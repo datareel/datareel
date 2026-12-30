@@ -323,50 +323,10 @@ cmake --build build-modern --target general_url_parser
 ./build-modern/general_url_parser
 # or without CMake:
 g++ -std=c++17 -pthread -o general_url_parser examples_modern/general/url_parser/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">URL = http://www.example.com/docs/index.html
-  protocol = http
-  host = www.example.com
-  port = 80 (default)
-  path = /docs/index.html
-  dir = /docs/
-  file = index.html
-
-URL = https://user:secret@www.example.com:8443/cgi-bin/q.cgi?a=1&amp;b=2
-  protocol = https
-  host = www.example.com
-  port = 8443
-  path = /cgi-bin/q.cgi
-  dir = /cgi-bin/
-  file = q.cgi
-  user = user
-  query = a=1&amp;b=2
-
-URL = ftp://ftp.example.com/pub/file.tar.gz
-  protocol = ftp
-  host = ftp.example.com
-  port = 21 (default)
-  path = /pub/file.tar.gz
-  dir = /pub/
-  file = file.tar.gz
-
-URL = www.example.com
-  protocol = http
-  host = www.example.com
-  port = 80 (default)
-  path = /
-  dir = /
-  file = 
-
-URL = http://www.example.com:99999/too/big/port
-Error parsing URL
-
-</pre>
 
 <nav class="ct-pager"><a href="general_support_security.html">&larr; general_support_security</a><a href="general_xml_parser.html">general_xml_parser &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

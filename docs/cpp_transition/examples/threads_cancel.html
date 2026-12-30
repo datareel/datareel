@@ -161,21 +161,10 @@ cmake --build build-modern --target threads_cancel
 ./build-modern/threads_cancel
 # or without CMake:
 g++ -std=c++20 -pthread -o threads_cancel examples_modern/threads/cancel/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">
-Executing thread...
-Thread: Looping through a long running request
-Thread: Looping through a long running request
-Thread: Looping through a long running request
-Executing clean up routine...
-
-The thread was canceled
-</pre>
 
 <nav class="ct-pager"><span></span><a href="threads_condition.html">threads_condition &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

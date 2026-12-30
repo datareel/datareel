@@ -167,25 +167,10 @@ cmake --build build-modern --target threads_timed
 ./build-modern/threads_timed
 # or without CMake:
 g++ -std=c++14 -pthread -o threads_timed examples_modern/threads/timed/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">
-Test message 1
-
-Test message 2
-
-Testing the std::chrono sleep durations...
-Slept for 1s (1000071 us)
-Slept for 1000ms (1000065 us)
-Slept for 1000000us (1000067 us)
-Slept for 100us (155 us)
-Slept for 1000000000ns (1000071 us)
-Slept for 100ns (1506 us)
-</pre>
 
 <nav class="ct-pager"><a href="threads_thread_security.html">&larr; threads_thread_security</a><a href="general_binary_search_tree.html">general_binary_search_tree &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

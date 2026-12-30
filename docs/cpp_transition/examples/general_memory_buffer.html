@@ -371,31 +371,10 @@ cmake --build build-modern --target general_memory_buffer
 ./build-modern/general_memory_buffer
 # or without CMake:
 g++ -std=c++20 -pthread -o general_memory_buffer examples_modern/general/memory_buffer/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">a: The quick brown fox jumps over the lazy dog
-b = a: The quick brown fox jumps over the lazy dog
-b = c: This is a test...
-aa(a): The quick brown fox jumps over the lazy dog
-a += nums: The quick brown fox jumps over the lazy dog 0123456789
-m1: DOG CAT MOUSE
-find(CAT) = 4
-Every &quot;is&quot; in c: 2 5
-delete fox: The quick brown  jumps over the lazy dog
-replace fox: The quick brown cat jumps over the lazy dog
-insert: The quick brown and yellow fox jumps over the lazy dog
-resize(24): The quick brown fox jump
-span subspan(4, 5): quick
-fill: *************************
-fill_n: **********?????**********
-ends: !*********?????*********!
-std::byte buffer of 4 bytes, first = 0x80
-after clear(): size 0
-</pre>
 
 <nav class="ct-pager"><a href="general_logfile.html">&larr; general_logfile</a><a href="general_print_security.html">general_print_security &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

@@ -315,23 +315,10 @@ cmake --build build-modern --target threads_thread_security
 ./build-modern/threads_thread_security
 # or without CMake:
 g++ -std=c++20 -pthread -o threads_thread_security examples_modern/threads/thread_security/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">PASS: state: joinable after the constructor returns
-PASS: state: not joinable after join()
-PASS: cancel: stop seen by the thread
-PASS: cancel: request kept
-PASS: sleep: sleep_for(200ms)
-PASS: sleep: sleep_for(150000us)
-PASS: sleep: sleep_for(120000000ns)
-PASS: timedwait: wait_for(250ms)
-PASS: timedwait: wait_for(1100000000ns)
-All checks passed
-</pre>
 
 <nav class="ct-pager"><a href="threads_thread_pool.html">&larr; threads_thread_pool</a><a href="threads_timed.html">threads_timed &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

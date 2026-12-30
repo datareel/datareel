@@ -157,26 +157,10 @@ cmake --build build-modern --target threads_detach
 ./build-modern/threads_detach
 # or without CMake:
 g++ -std=c++20 -pthread -o threads_detach examples_modern/threads/detach/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">Creating 10 threads
-Executing thread: 0, detached
-Executing thread: 1, detached
-Executing thread: 4, detached
-Executing thread: 2, detached
-Executing thread: 5, detached
-Executing thread: 3, detached
-Executing thread: 6, detached
-Executing thread: 8, detached
-Waiting for the all threads to finish...
-Executing thread: 9, detached
-Executing thread: 7, detached
-Exiting...
-</pre>
 
 <nav class="ct-pager"><a href="threads_destroy.html">&larr; threads_destroy</a><a href="threads_exiting.html">threads_exiting &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

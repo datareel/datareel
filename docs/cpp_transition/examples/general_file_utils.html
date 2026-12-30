@@ -248,77 +248,10 @@ cmake --build build-modern --target general_file_utils
 ./build-modern/general_file_utils
 # or without CMake:
 g++ -std=c++17 -pthread -o general_file_utils examples_modern/general/file_utils/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">Listing build-modern/run
-
-certs/
-database_btree.log
-database_btree_cached.log
-database_btree_node.log
-database_damaged.log
-database_database.log
-database_database_cache.log
-database_defrag.log
-database_fuzz_fuzz_db.log
-database_fuzz_gen_seeds.log
-modern_seeds/
-database_infohog.log
-database_journal.log
-database_journal_salt.log
-database_layout.log
-database_pod.log
-database_reclaim.log
-database_replication_6x.log
-database_simple.log
-database_vector_index.log
-general_binary_search_tree.log
-general_config_class.log
-general_device_cache.log
-general_disk_file_class.log
-general_doubly_linked_list.log
-general_file_utils.log
-
-Listing it again (no rewinddir: a new iterator)
-
-certs/
-database_btree.log
-database_btree_cached.log
-database_btree_node.log
-database_damaged.log
-database_database.log
-database_database_cache.log
-database_defrag.log
-database_fuzz_fuzz_db.log
-database_fuzz_gen_seeds.log
-modern_seeds/
-database_infohog.log
-database_journal.log
-database_journal_salt.log
-database_layout.log
-database_pod.log
-database_reclaim.log
-database_replication_6x.log
-database_simple.log
-database_vector_index.log
-general_binary_search_tree.log
-general_config_class.log
-general_device_cache.log
-general_disk_file_class.log
-general_doubly_linked_list.log
-general_file_utils.log
-
-Testing general purpose directory functions
-Creating &quot;testdir&quot; directory
-The &quot;testdir&quot; directory was created
-Present working directory: build-modern/run/testdir
-Present working directory: build-modern/run
-Removing &quot;testdir&quot; directory
-</pre>
 
 <nav class="ct-pager"><a href="general_doubly_linked_list.html">&larr; general_doubly_linked_list</a><a href="general_fuzz_fuzz_parsers.html">general_fuzz_fuzz_parsers &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

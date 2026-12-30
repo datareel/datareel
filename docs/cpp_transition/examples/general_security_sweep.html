@@ -621,34 +621,10 @@ cmake --build build-modern --target general_security_sweep
 ./build-modern/general_security_sweep
 # or without CMake:
 g++ -std=c++17 -pthread -o general_security_sweep examples_modern/general/security_sweep/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">PASS: config: only the whole name is changed
-PASS: config: line break refused
-PASS: logfile: owner-only
-PASS: base64: RFC 4648 test vectors
-PASS: base64: bytes &gt;= 0x80
-PASS: base64: bad input refused
-PASS: findlast: rfind finds the last match
-PASS: findlast: rfind(&quot;&quot;) is size() (gxString::FindLast gives -1)
-PASS: buffers: vector::at() past the end throws
-PASS: buffers: substr() with a start past the end throws
-PASS: buffers: substr() count past the end is clamped
-PASS: buffers: erase() count that would wrap is clamped
-PASS: buffers: copy of an empty buffer
-PASS: numbers: int overflow reported
-PASS: numbers: minus sign refused for unsigned
-PASS: numbers: parse stops at junk (caller checks ptr)
-PASS: numbers: to_chars reports a short buffer
-PASS: dfile: read at the end reads 0 bytes
-PASS: parsers: good IPv4
-PASS: parsers: bad IPv4 refused
-All checks passed
-</pre>
 
 <nav class="ct-pager"><a href="general_print_security.html">&larr; general_print_security</a><a href="general_string_class.html">general_string_class &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

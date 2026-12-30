@@ -194,26 +194,10 @@ cmake --build build-modern --target threads_condition
 ./build-modern/threads_condition
 # or without CMake:
 g++ -std=c++11 -pthread -o threads_condition examples_modern/threads/condition/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">Create 5 threads
-Thread 0 accessing shared resource
-Thread 0 releasing shared resource
-Thread 1 accessing shared resource
-Thread 1 releasing shared resource
-Thread 2 accessing shared resource
-Thread 2 releasing shared resource
-Thread 3 accessing shared resource
-Thread 3 releasing shared resource
-Waiting for all threads before exiting
-Thread 4 accessing shared resource
-Thread 4 releasing shared resource
-Exiting program
-</pre>
 
 <nav class="ct-pager"><a href="threads_cancel.html">&larr; threads_cancel</a><a href="threads_deadlock1.html">threads_deadlock1 &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

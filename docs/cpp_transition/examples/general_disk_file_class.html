@@ -647,32 +647,10 @@ cmake --build build-modern --target general_disk_file_class
 ./build-modern/general_disk_file_class
 # or without CMake:
 g++ -std=c++17 -pthread -o general_disk_file_class examples_modern/general/disk_file_class/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">Writing 10 binary records to &quot;testfile.dat&quot;
-File size: 320 bytes
-Reading record 7 with seekg (df_Seek)
-id 7, value 10.5, name record 7, tellg 256
-Changing record 7 in place (df_READWRITE)
-value is now 99.5
-Reading past the end sets eof: 1, read 0 bytes
-
-Text output with width, fill and precision
-********42
-3.141592654
-1000000000000000052504760255204420248704...
-
-File system functions
-exists: 1, regular file: 1, directory: 0
-copied and renamed: 1
-mkdir: 1
-pwd: build-modern/run
-removed: 1
-</pre>
 
 <nav class="ct-pager"><a href="general_device_cache.html">&larr; general_device_cache</a><a href="general_doubly_linked_list.html">general_doubly_linked_list &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

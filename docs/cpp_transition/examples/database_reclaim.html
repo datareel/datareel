@@ -27,7 +27,7 @@
 <main class="dr-main">
 <p class="ct-crumbs"><a href="../examples.html">Examples</a> &rsaquo; Database Examples</p>
 <h1>database_reclaim</h1>
-<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.4</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
+<div class="ct-badges"><span class="ct-badge ct-std">C++17 or later</span><span class="ct-badge">DataReel 6.4.5</span><span class="ct-badge">Portable C++ (tested on Linux)</span></div>
 <p class="ct-small">Legacy: <code>examples_database/reclaim/testprog.cpp</code> &middot; Modern: <code>examples_modern/database/reclaim/modern.cpp</code></p>
 <div class="ct-desc"><p>Modern equivalent of the reclaim test (best fit and first fit reuse of freed blocks). The legacy program already uses std::string; this one also uses C++17: a structured binding over a std::array of the two methods, std::filesystem::path for the file names, a struct returned from a function instead of two out-parameters, and std::string(n, c) buffers checked with ==.</p></div>
 <h2 id="calls">Legacy calls in this program</h2>
@@ -176,23 +176,10 @@
 <pre class="dr-code">cmake -S examples_modern -B build-modern -DCMAKE_CXX_STANDARD=17
 cmake --build build-modern --target database_reclaim
 ./build-modern/database_reclaim</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">PASS best fit: a 700 byte object reuses a freed block
-PASS best fit: it took the smallest block that fits
-PASS best fit: free blocks 3 -&gt; 3
-PASS best fit: two more 100 byte objects fit in freed space
-PASS best fit: the reused block reads back
-PASS first fit: a 700 byte object reuses a freed block
-PASS first fit: free blocks 3 -&gt; 3
-PASS first fit: two more 100 byte objects fit in freed space
-PASS first fit: the reused block reads back
-9 passed, 0 failed
-</pre>
 
 <nav class="ct-pager"><a href="database_pod.html">&larr; database_pod</a><a href="database_replication_6x.html">database_replication_6x &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

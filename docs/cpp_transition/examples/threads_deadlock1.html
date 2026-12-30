@@ -192,34 +192,10 @@ cmake --build build-modern --target threads_deadlock1
 ./build-modern/threads_deadlock1
 # or without CMake:
 g++ -std=c++17 -pthread -o threads_deadlock1 examples_modern/threads/deadlock1/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">
-Create 10 threads
-Thread 0 accessing shared resource
-Thread 0 releasing shared resource
-Thread 1 accessing shared resource
-Thread 1 releasing shared resource
-Thread 3 returned early, lock released
-Thread 2 accessing shared resource
-Thread 2 releasing shared resource
-Thread 4 returned early, lock released
-Thread 5 accessing shared resource
-Thread 5 releasing shared resource
-Thread 6 returned early, lock released
-Thread 7 accessing shared resource
-Thread 7 releasing shared resource
-Thread 8 accessing shared resource
-Thread 8 releasing shared resource
-Thread 9 accessing shared resource
-Thread 9 releasing shared resource
-Final value = 7
-
-</pre>
 
 <nav class="ct-pager"><a href="threads_condition.html">&larr; threads_condition</a><a href="threads_deadlock2.html">threads_deadlock2 &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

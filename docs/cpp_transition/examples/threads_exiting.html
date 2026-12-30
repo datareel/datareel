@@ -178,27 +178,10 @@ cmake --build build-modern --target threads_exiting
 ./build-modern/threads_exiting
 # or without CMake:
 g++ -std=c++11 -pthread -o threads_exiting examples_modern/threads/exiting/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">Checking the thread&#x27;s status
-Executing thread
-Exiting the thread with no errors reported
-The thread passed
-
-Checking the thread&#x27;s status
-Executing thread
-Reached error condition!
-The thread failed
-
-Checking the thread&#x27;s status
-Executing thread
-The thread threw: error reported with an exception
-
-</pre>
 
 <nav class="ct-pager"><a href="threads_detach.html">&larr; threads_detach</a><a href="threads_joined.html">threads_joined &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

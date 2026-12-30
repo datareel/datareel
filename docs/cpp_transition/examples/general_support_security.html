@@ -718,27 +718,10 @@ cmake --build build-modern --target general_support_security
 ./build-modern/general_support_security
 # or without CMake:
 g++ -std=c++20 -pthread -o general_support_security examples_modern/general/support_security/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">PASS: config: a 100000 character line is read whole
-PASS: config: the next line is intact
-PASS: config: number overflow reported
-PASS: logfile: symbolic link refused
-PASS: logfile: link target not changed
-PASS: logfile: append
-PASS: logfile: line break escaped
-PASS: thread: start failures are std::system_error exceptions
-PASS: threadmsg: value past the end gives a message, not a bad read
-PASS: systime: February 30 is not a valid date
-PASS: systime: date arithmetic
-PASS: systime: std::format of a date
-PASS: systime: times far from now compare correctly
-All checks passed
-</pre>
 
 <nav class="ct-pager"><a href="general_string_class.html">&larr; general_string_class</a><a href="general_url_parser.html">general_url_parser &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

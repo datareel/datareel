@@ -1792,70 +1792,10 @@ cmake --build build-modern --target general_string_class
 ./build-modern/general_string_class
 # or without CMake:
 g++ -std=c++20 -pthread -o general_string_class examples_modern/general/string_class/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">Testing constructors, assignment, += and concatenation
-The quick brown fox jumps
-The quick brown fox jumps over the lazy dog
-
-Testing find functions
-find(&quot;fox&quot;) = 16
-rfind(&quot;o&quot;) = 41 (FindLast)
-ifind(&quot;QUICK&quot;) = 4
-find(&quot;cat&quot;) == npos: 1
-
-Repeated pattern finding
-&#x27;o&#x27; at 12
-&#x27;o&#x27; at 17
-&#x27;o&#x27; at 26
-&#x27;o&#x27; at 41
-
-Delete, replace and insert
-The brown fox jumps over the lazy dog
-The brown cat jumps over the lazy dog
-The brown black cat jumps over the lazy dog
-The brown black cat jumps over THE lazy dog
-The_brown_black_cat_jumps_over_the_lazy_dog
-
-Substrings (Left, Mid, Right)
-The quick|brown|dog
-over the lazy dog
-The quick brown fox jumps 
-
-Trim, case and filters
-[padded text]
-MIXED CASE mixed case
-123
-
-Comparisons
-compare: 1 iequals: 1
-starts_with/ends_with (C++20): 1 1
-
-Number conversions
-to_number&lt;int&gt;(&quot;12345&quot;) = 12345
-to_number&lt;int&gt;(&quot;99999999999&quot;) has value: 0 (overflow)
-to_number&lt;long long&gt;(&quot;-9000000000&quot;) = -9000000000
-std::stod(&quot;3.25&quot;) = 3.25
-std::to_string(42) = 42
-
-Formatting (SetWidth, SetFill, Precision)
-[********42] [left    ] [3.142] [0xff] [10]
-
-String parser
-[one][two][][four]
-
-Unicode strings
-wstring length 11, u8string bytes 19
-UTF-8 string: café
-
-Empty (null) strings are safe
-empty.size() = 0, c_str()[0] = 0
-at(5) on an empty string throws std::out_of_range
-</pre>
 
 <nav class="ct-pager"><a href="general_security_sweep.html">&larr; general_security_sweep</a><a href="general_support_security.html">general_support_security &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

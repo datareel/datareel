@@ -188,25 +188,10 @@ cmake --build build-modern --target threads_priority
 ./build-modern/threads_priority
 # or without CMake:
 g++ -std=c++17 -pthread -o threads_priority examples_modern/threads/priority/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">Worker OS policy 0, priority 0
-Executing task: 7, priority high
-Executing task: 8, priority high
-Executing task: 9, priority high
-Executing task: 3, priority normal
-Executing task: 4, priority normal
-Executing task: 5, priority normal
-Executing task: 6, priority normal
-Executing task: 0, priority low
-Executing task: 1, priority low
-Executing task: 2, priority low
-Exiting...
-</pre>
 
 <nav class="ct-pager"><a href="threads_mutex.html">&larr; threads_mutex</a><a href="threads_simple.html">threads_simple &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

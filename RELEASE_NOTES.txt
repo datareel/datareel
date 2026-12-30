@@ -6,6 +6,7 @@ the per-release files RELEASE_NOTES_6.*.txt; edit those, not this file.
 
 CONTENTS
 --------
+- DataReel 6.4.5 Release Notes, 12/30/2026 (RELEASE_NOTES_6.4.5.txt)
 - DataReel 6.4.4 Release Notes, 12/27/2026 (RELEASE_NOTES_6.4.4.txt)
 - DataReel 6.4.3 Release Notes, 11/30/2026 (RELEASE_NOTES_6.4.3.txt)
 - DataReel 6.4.2 Release Notes, 11/20/2026 (RELEASE_NOTES_6.4.2.txt)
@@ -16,6 +17,65 @@ CONTENTS
 - DataReel 6.2 Release Notes, 10/25/2026 (RELEASE_NOTES_6.2.txt)
 - DataReel 6.1 Release Notes, 10/25/2026 (RELEASE_NOTES_6.1.txt)
 - DataReel 6.0 Release Notes, 10/24/2026 (RELEASE_NOTES_6.0.txt)
+
+========================================================================
+RELEASE_NOTES_6.4.5.txt
+========================================================================
+
+DataReel 6.4.5 Release Notes, 12/30/2026
+DataReel version 6.4.5 (was 6.4.4)
+DataReel Copyright (c) 2001-2026 DataReel Software Development
+
+DataReel 6.4.5 is a security fix release of the 6.4 legacy line: on
+Windows, the OpenSSL build of the gxSSL class now trusts the Windows
+certificate store. The API, the database file format and the gxStream
+wire format are those of 6.4.4, and everything in
+RELEASE_NOTES_6.4.4.txt is included. Version 6 is the legacy line: it
+gets bug fixes and security updates, but no new features. The shared
+library (Linux makefiles) is built as libdatareel.so.6.4.5.
+
+CHANGES
+-------
+- Windows OpenSSL build (src/gxssl.cpp): when a program asks for the
+  server certificate to be checked and gives no CA file
+  (RequireVerifyCert() with no CA list, or SetDefaultCAPaths(), which
+  the gxStream clients call), gxSSL used only
+  SSL_CTX_set_default_verify_paths(). On Windows that is OpenSSL's own
+  certs folder, which is usually empty, not the Windows certificate
+  store, so the check refused servers with public certificates, and a
+  program could only connect by giving its own CA file or turning the
+  check off. With OpenSSL 3.2 or later the context now also loads the
+  Windows store ("org.openssl.winstore:"), as DataReel 7.5 does. With
+  an older OpenSSL nothing changes: give a CA file. Linux and UNIX are
+  unchanged, and the native Schannel build (the Windows default) always
+  used the Windows store.
+- examples_database/journal_salt: the test program now deletes the
+  gxdJournal object it creates before it forks (a 232 byte leak that
+  LeakSanitizer reported; test program only, fixed in DataReel 7.5 on
+  12/04/2026).
+
+FOUND BY
+--------
+The 12/30/2026 code and security review of 6.4.4 (ASan and UBSan test
+runs, the clang static analyzer, 19 libFuzzer targets and a read of the
+TLS and network code). No other problem was found in 6.4.4.
+
+TESTED
+------
+- Linux (RHEL 10, GCC, OpenSSL 3.5): CMake and makefile builds with 0
+  warnings, examples_database/run_db_tests.sh and
+  journal/crash_test.sh.
+- Windows 11, Visual Studio 2026: Schannel and OpenSSL 3.5.9, x64 and
+  x86: the library and the TLS examples https_client, ssl_verify_cert
+  and ssl_server, and a certificate check against a public HTTPS server
+  with no CA file (OpenSSL build).
+
+UPGRADING
+---------
+No file format or API change. Recompile and relink programs against
+the 6.4.5 library as with every 6.x release. Windows programs built
+with OpenSSL that gave their own CA file only to get past the check can
+use the Windows store instead.
 
 ========================================================================
 RELEASE_NOTES_6.4.4.txt

@@ -220,7 +220,7 @@ def page(title, rel, body, active="guide"):
 <main class="dr-main">
 %(body)s
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated %(date)s</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated %(date)s</footer>
 </body>
 </html>
 """ % {"title": html.escape(title), "rel": rel, "up": rel + "../", "body": body, "nav": navhtml, "date": DATE}
@@ -377,7 +377,7 @@ def guide(examples):
 GUIDE_TEXT = """<h1>DataReel 6.4 C++ Transition Guide</h1>
 <p class="ct-lead">How to move DataReel 6.x programs from the library's own classes to the C++11, C++17 and C++20 standard library, with every 6.4 example program side by side with its modern equivalent.</p>
 
-<div class="ct-note"><b>Release status.</b> DataReel 6.4.4 is the legacy release: bug fixes and security updates only, no new features. DataReel 7.5 is the main, fully supported release. This guide changes no 6.x library feature: it is documentation and example programs. Use it to modernize the code around DataReel in an existing 6.x program, or as a first step toward DataReel 7.</div>
+<div class="ct-note"><b>Release status.</b> DataReel 6.4.5 is the legacy release: bug fixes and security updates only, no new features. DataReel 7.5 is the main, fully supported release. This guide changes no 6.x library feature: it is documentation and example programs. Use it to modernize the code around DataReel in an existing 6.x program, or as a first step toward DataReel 7.</div>
 
 <div class="dr-toc-title">Contents</div>
 <p class="dr-toc"><a href="#what">What moves and what stays</a><br>
@@ -435,7 +435,7 @@ GUIDE_TEXT = """<h1>DataReel 6.4 C++ Transition Guide</h1>
 </ul>
 
 <h2 id="build">Building and testing the examples</h2>
-<p>The examples have their own CMake project, which builds the 6.4.4 library from the parent folder with the same standard:</p>
+<p>The examples have their own CMake project, which builds the 6.4.5 library from the parent folder with the same standard:</p>
 <pre class="dr-code">cmake -S examples_modern -B build-modern -DCMAKE_BUILD_TYPE=Release   # C++20 by default
 cmake --build build-modern -j
 cmake -S examples_modern -B build-modern17 -DCMAKE_CXX_STANDARD=17   # the C++17 subset</pre>

@@ -246,23 +246,10 @@ cmake --build build-modern --target threads_specific
 ./build-modern/threads_specific
 # or without CMake:
 g++ -std=c++11 -pthread -o threads_specific examples_modern/threads/specific/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">Creating 2 threads
-Entering thread: 1
-Thread: 1 entering foo(), threadSpecific data = 0 2
-Thread: 1 entering bar(), threadSpecific data = 0 2
-Thread: 1 exiting
-Entering thread: 2
-Thread: 2 entering foo(), threadSpecific data = 1 4
-Thread: 2 entering bar(), threadSpecific data = 1 4
-Thread: 2 exiting
-main() has its own copy: 0 0
-</pre>
 
 <nav class="ct-pager"><a href="threads_simple.html">&larr; threads_simple</a><a href="threads_stack.html">threads_stack &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

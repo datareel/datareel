@@ -208,35 +208,10 @@ cmake --build build-modern --target threads_message
 ./build-modern/threads_message
 # or without CMake:
 g++ -std=c++11 -pthread -o threads_message examples_modern/threads/message/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">Hardware threads: 8
-Entry: OID 0, CID 1500, std::thread::id 140590072690368
-Exit : OID 0, CID 1500, std::thread::id 140590072690368
-Entry: OID 1, CID 1500, std::thread::id 140590064297664
-Exit : OID 1, CID 1500, std::thread::id 140590064297664
-Entry: OID 2, CID 1500, std::thread::id 140590055904960
-Exit : OID 2, CID 1500, std::thread::id 140590055904960
-Entry: OID 3, CID 1500, std::thread::id 140590047512256
-Exit : OID 3, CID 1500, std::thread::id 140590047512256
-Entry: OID 4, CID 1500, std::thread::id 140590039119552
-Exit : OID 4, CID 1500, std::thread::id 140590039119552
-Entry: OID 5, CID 1500, std::thread::id 140590030726848
-Exit : OID 5, CID 1500, std::thread::id 140590030726848
-Entry: OID 6, CID 1500, std::thread::id 140590022334144
-Exit : OID 6, CID 1500, std::thread::id 140590022334144
-Entry: OID 7, CID 1500, std::thread::id 140590013941440
-Exit : OID 7, CID 1500, std::thread::id 140590013941440
-Entry: OID 8, CID 1500, std::thread::id 140590005548736
-Exit : OID 8, CID 1500, std::thread::id 140590005548736
-Entry: OID 9, CID 1500, std::thread::id 140589997156032
-Exit : OID 9, CID 1500, std::thread::id 140589997156032
-All 10 threads returned exit code 15
-</pre>
 
 <nav class="ct-pager"><a href="threads_joined.html">&larr; threads_joined</a><a href="threads_mutex.html">threads_mutex &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>

@@ -208,31 +208,10 @@ cmake --build build-modern --target threads_mutex
 ./build-modern/threads_mutex
 # or without CMake:
 g++ -std=c++17 -pthread -o threads_mutex examples_modern/threads/mutex/modern.cpp</pre>
-<h2 id="output">Output of the modern program</h2>
-<p class="ct-small">From <code>run_modern_tests.sh</code> on RHEL 10, GCC 14, C++20.</p>
-<pre class="dr-code">Hold Mutex to prevent access to shared data
-sharedData1 = 0, sharedData2 = 0
-Create/start threads
-Entering thread
-Entering thread
-Wait until we are done with the shared data
-Entering thread
-Unlock shared data
-Wait for the threads to complete
-Start critical section, holding lock
-sharedData1 = 1, sharedData2 = -1
-End critical section, release lock
-Start critical section, holding lock
-sharedData1 = 2, sharedData2 = -2
-End critical section, release lock
-Start critical section, holding lock
-sharedData1 = 3, sharedData2 = -3
-End critical section, release lock
-</pre>
 
 <nav class="ct-pager"><a href="threads_message.html">&larr; threads_message</a><a href="threads_priority.html">threads_priority &rarr;</a></nav>
 
 </main>
-<footer class="dr-footer">DataReel 6.4.4 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
+<footer class="dr-footer">DataReel 6.4.5 &middot; C++ transition guide &middot; Copyright (c) 2001-2026 DataReel Software Development &middot; Generated 11/30/2026</footer>
 </body>
 </html>
