@@ -107,7 +107,7 @@ static int gxssl_is_ip_literal(const char *h)
 }
 #endif
 
-#if defined (__USE_GX_SSL_EXTENSIONS__)
+#if defined (__USE_GX_SSL_EXTENSIONS__) && !defined (__USE_GX_SCHANNEL__)
 // 12/30/2026 (6.4.5): the system certificate store. On Windows,
 // SSL_CTX_set_default_verify_paths() is OpenSSL's own certs folder,
 // which is usually empty, not the Windows store, so a check with no CA
@@ -122,7 +122,7 @@ static int gxssl_system_store(SSL_CTX *ctx)
 #endif
   return rv;
 }
-#endif
+#endif // __USE_GX_SSL_EXTENSIONS__ && !__USE_GX_SCHANNEL__
 
 // 08/06/2009: Moved gxRandom class outside of __USE_GX_SSL_EXTENSIONS__
 // 08/06/2009: conditional directive. This allows the random class to 

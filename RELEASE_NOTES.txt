@@ -63,12 +63,18 @@ TLS and network code). No other problem was found in 6.4.4.
 TESTED
 ------
 - Linux (RHEL 10, GCC, OpenSSL 3.5): CMake and makefile builds with 0
-  warnings, examples_database/run_db_tests.sh and
-  journal/crash_test.sh.
-- Windows 11, Visual Studio 2026: Schannel and OpenSSL 3.5.9, x64 and
-  x86: the library and the TLS examples https_client, ssl_verify_cert
-  and ssl_server, and a certificate check against a public HTTPS server
-  with no CA file (OpenSSL build).
+  warnings, examples_database/run_db_tests.sh (39 passed, 0 failed)
+  and journal/crash_test.sh (50 kill -9 rounds passed).
+- Windows 11, Visual Studio 2026, OpenSSL 3.5.9, x64 and x86: the
+  library (USESSL=1) and the TLS examples https_client,
+  ssl_verify_cert and ssl_server build with no errors and no new
+  warnings in gxssl.cpp. A test program that calls RequireVerifyCert()
+  with no CA file verifies datareel.com and www.google.com (6.4.4
+  refused datareel.com), and still refuses a wrong host name, a
+  self-signed certificate and an expired certificate.
+- Windows 11, Visual Studio 2026, Schannel, x64 and x86: the release
+  libraries (winslib, USESSL=0) build and link the https_client
+  example.
 
 UPGRADING
 ---------
