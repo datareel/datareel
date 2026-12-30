@@ -6,7 +6,7 @@
 // C++ Compiler Used: GCC
 // Produced By: DataReel Software Development Team
 // File Creation Date: 11/08/2026
-// Date Last Modified: 11/08/2026
+// Date Last Modified: 12/30/2026
 // Copyright (c) 2001-2026 DataReel Software Development
 // ----------------------------------------------------------- //
 // ---------- Include File Description and Details  ---------- //
@@ -68,6 +68,17 @@ op code (1 to 101; gxrepl protocol 2 in the 7.3/7.4 betas). Payload of each kind
 Changes:
 ==============================================================
 11/08/2026: New in DataReel 7.3.1 (phase 2 step 2).
+
+12/30/2026 (7.5.4): A channel that a caller is waiting on (Receive(),
+Send(), Open()) is kept alive until the call returns. Before, a peer
+that closed a channel and opened the same channel number again freed
+the old channel while a caller still used it (use after free). The
+session now also bounds what a peer can make it hold: at most
+gxdMUX_MAX_CHANNELS channels open at once, closed channels are
+dropped, at most gxdMUX_MAX_QUEUED_FRAMES frames waiting in a
+channel's queue, at most gxdMUX_MAX_CTRL_FRAMES control frames waiting
+to be sent, and ReceiveMessage() messages of at most
+gxdMUX_MAX_MESSAGE bytes.
 ==============================================================
 */
 // ----------------------------------------------------------- //
@@ -139,6 +150,12 @@ GXDLCODE_API void gxdMuxEncode(const gxdMuxFrame &f, std::vector<unsigned char> 
 // The body of an 'S' block already read; 0, or -1 if it is not a frame
 GXDLCODE_API int gxdMuxDecodeBody(const unsigned char *p, size_t n, gxdMuxFrame &f);
 
+// 12/30/2026 (7.5.4): limits on what a peer can make a session hold
+const size_t gxdMUX_MAX_CHANNELS = 4096;              // Channels open at once
+const size_t gxdMUX_MAX_QUEUED_FRAMES = 65536;        // Frames in one channel's queue
+const size_t gxdMUX_MAX_CTRL_FRAMES = 65536;          // Control frames waiting to be sent
+const size_t gxdMUX_MAX_MESSAGE = 256 * 1024 * 1024;  // ReceiveMessage() bytes
+
 struct GXDLCODE_API gxdMuxOptions {
   size_t queue_bytes = 16 * 1024 * 1024; // Each channel's receive queue
   size_t quantum = 256 * 1024;           // Round-robin bytes a turn
@@ -196,7 +213,8 @@ public:
   // timeout, -1 the channel is closed and empty (err says why).
   int Receive(uint32_t ch, gxdMuxFrame &f, int timeout_ms, std::string &err);
   // A whole message: DATA frames up to the one with gxdMUX_LAST, joined
-  // (ACK frames on the way are only counted in the status)
+  // (ACK frames on the way are only counted in the status). 12/30/2026:
+  // a message over gxdMUX_MAX_MESSAGE bytes closes the channel (-1).
   int ReceiveMessage(uint32_t ch, std::vector<unsigned char> &msg, uint64_t &last_seq,
 		     int timeout_ms, std::string &err);
   int Ack(uint32_t ch, uint64_t seq, uint64_t lsn);
@@ -211,7 +229,8 @@ public:
 
 private:
   struct Channel;
-  Channel *get(uint32_t ch);
+  std::shared_ptr<Channel> get(uint32_t ch);
+  void prune_closed();
   void io();
   void handle(gxdMuxFrame &f);
   void push_ctrl(uint8_t kind, uint32_t ch, const std::vector<unsigned char> &payload);
@@ -224,7 +243,7 @@ private:
   OpenHandler on_open;
   std::mutex m;
   std::condition_variable cv;        // Any change a waiting caller may want
-  std::map<uint32_t, std::unique_ptr<Channel> > chans;
+  std::map<uint32_t, std::shared_ptr<Channel> > chans; // 12/30/2026: shared, see get()
   std::deque<gxdMuxFrame> ctrl;      // Control frames, sent first
   std::deque<uint32_t> accepted;     // Channels opened by the peer
   bool hello_seen = false, hello_sent = false;

@@ -109,3 +109,9 @@ if(NOT WIN32)
   set_target_properties(serial_read_test PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests")
 endif()
+
+# 12/30/2026 (7.5.4): gxdMuxSession channel lifetime (close and reopen) and limits
+add_executable(mux_channel_test mux_channel_test.cpp)
+target_link_libraries(mux_channel_test PRIVATE DataReel::datareel)
+set_target_properties(mux_channel_test PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests")

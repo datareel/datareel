@@ -6,7 +6,7 @@
 // Compiler Used: MSVC, GCC
 // Produced By: DataReel Software Development Team
 // File Creation Date: 02/04/1997 
-// Date Last Modified: 10/26/2026
+// Date Last Modified: 12/30/2026
 // Copyright (c) 2001-2026 DataReel Software Development
 // ----------------------------------------------------------- // 
 // ------------- Program Description and Details ------------- // 
@@ -806,8 +806,8 @@ __ULWORD__ gxDatabase::CalcChecksum(__ULWORD__ bytes, FAU_t file_address,
 	return 0;
       }
       CRC = calcCRC32(buf, bytes);
-      delete[] buf;
     }
+    delete[] buf; // 12/30/2026 (7.5.4): also when the database is not open (it leaked)
   }
   else {
     if(IsOK()) {

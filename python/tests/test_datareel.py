@@ -502,6 +502,10 @@ class DatabaseLayerTest(unittest.TestCase):
             self.assertEqual(db.addresses(), [a, c])
             with self.assertRaises(datareel.Error):
                 db.write(a, b"x" * 1000)                        # past the object
+            # 7.5.4: an offset near 2**64 wrapped the check and wrote before the object
+            with self.assertRaises(datareel.Error):
+                db.write(a, b"x", 2**64 - 1)
+            self.assertEqual(db.read(a, 10), b"helloworld")
         with datareel.Database(self.path("a.gxd"), readonly=True) as db:
             self.assertEqual(db.read(db.addresses()[0], 10), b"helloworld")
             with self.assertRaises(datareel.Error):
@@ -631,6 +635,8 @@ class DatabaseLayerTest(unittest.TestCase):
             db.write(a, b"an object!")
             with self.assertRaises(datareel.Error):
                 db.write_static(bytes(9), offset=56)           # past the end
+            with self.assertRaises(datareel.Error):
+                db.write_static(bytes(16), offset=2**64 - 16)  # 7.5.4: wrapped onto the file header
             with self.assertRaises(datareel.Error):
                 db.read_static(60, 8)
             self.assertEqual(db.read_static(0, 13), b"OCA-HEADER-v1")

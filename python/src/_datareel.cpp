@@ -6,7 +6,7 @@
 // Compiler Used: GCC, MSVC
 // Produced By: DataReel Software Development Team
 // File Creation Date: 11/20/2026
-// Date Last Modified: 11/20/2026
+// Date Last Modified: 12/30/2026
 // Copyright (c) 2001-2026 DataReel Software Development
 // ----------------------------------------------------------- //
 // ------------- Program Description and Details ------------- //
@@ -1016,7 +1016,8 @@ static PyObject *Database_write(DatabaseObject *self, PyObject *args)
   if(!PyArg_ParseTuple(args, "Ky*|K", &a, &b, &off)) return 0;
   if(!self->db || !self->db->IsOpen()) { PyBuffer_Release(&b); return raise("the database is closed"); }
   __ULWORD__ cap = self->db->ObjectLength((FAU_t)a);
-  if(cap == 0 || off + (unsigned long long)b.len > cap) { PyBuffer_Release(&b); return raise("write past the object at " + std::to_string(a) + " (it holds " + std::to_string((unsigned long long)cap) + " bytes)"); }
+  // 12/30/2026 (7.5.4): off + len could wrap around (a huge offset passed the check and wrote before the object)
+  if(cap == 0 || off > (unsigned long long)cap || (unsigned long long)b.len > (unsigned long long)cap - off) { PyBuffer_Release(&b); return raise("write past the object at " + std::to_string(a) + " (it holds " + std::to_string((unsigned long long)cap) + " bytes)"); }
   std::vector<unsigned char> v((const unsigned char *)b.buf, (const unsigned char *)b.buf + b.len);
   PyBuffer_Release(&b);
   gxDatabaseError e;
@@ -1051,7 +1052,7 @@ static PyObject *Database_read_static(DatabaseObject *self, PyObject *args, PyOb
   unsigned long long sz = db_static_size(self);
   if(off > sz) return raise("offset " + std::to_string(off) + " is past the static area (" + std::to_string(sz) + " bytes)");
   unsigned long long len = n < 0 ? sz - off : (unsigned long long)n;
-  if(off + len > sz) return raise("the read goes past the static area (" + std::to_string(sz) + " bytes)");
+  if(len > sz - off) return raise("the read goes past the static area (" + std::to_string(sz) + " bytes)");
   std::vector<unsigned char> v((size_t)len); gxDatabaseError e = gxDBASE_NO_ERROR;
   if(len) {
     Py_BEGIN_ALLOW_THREADS
@@ -1070,7 +1071,8 @@ static PyObject *Database_write_static(DatabaseObject *self, PyObject *args, PyO
   PyBuffer_Release(&b);
   DB_OPEN(self);
   unsigned long long sz = db_static_size(self);
-  if(off + v.size() > sz) return raise("the write goes past the static area (" + std::to_string(sz) + " bytes; create the file with static_size)");
+  // 12/30/2026 (7.5.4): off + size could wrap around (a huge offset wrote over the file header)
+  if(off > sz || (unsigned long long)v.size() > sz - off) return raise("the write goes past the static area (" + std::to_string(sz) + " bytes; create the file with static_size)");
   gxDatabaseError e = gxDBASE_NO_ERROR;
   if(!v.empty()) {
     Py_BEGIN_ALLOW_THREADS

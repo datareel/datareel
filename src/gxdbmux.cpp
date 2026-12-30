@@ -6,7 +6,7 @@
 // C++ Compiler Used: GCC
 // Produced By: DataReel Software Development Team
 // File Creation Date: 11/08/2026
-// Date Last Modified: 12/03/2026
+// Date Last Modified: 12/30/2026
 // Copyright (c) 2001-2026 DataReel Software Development
 // ----------------------------------------------------------- //
 // ------------- Program Description and Details ------------- //
@@ -37,6 +37,7 @@ Many databases over one connection (gxdbmux.h).
 
 #include <errno.h>
 #include <string.h>
+#include <algorithm>
 #include <chrono>
 #if defined (__WIN32__)
 #include <winsock2.h>
@@ -477,10 +478,27 @@ std::string gxdMuxSession::Error()
   return dead_reason;
 }
 
-gxdMuxSession::Channel *gxdMuxSession::get(uint32_t ch)
+// 12/30/2026 (7.5.4): callers that wait on a channel (Receive(), Send(),
+// Open()) hold this shared pointer across the wait, so the channel stays
+// valid when the I/O thread replaces or drops it (the peer closed and
+// opened the same channel number again)
+std::shared_ptr<gxdMuxSession::Channel> gxdMuxSession::get(uint32_t ch)
 {
   auto it = chans.find(ch);
-  return it == chans.end() ? 0 : it->second.get();
+  return it == chans.end() ? std::shared_ptr<Channel>() : it->second;
+}
+
+// 12/30/2026 (7.5.4): under the lock: drop closed channels that nothing
+// waits on and that have nothing left to read, so opening and closing
+// channels cannot grow the map without end
+void gxdMuxSession::prune_closed()
+{
+  for(auto it = chans.begin(); it != chans.end(); ) {
+    Channel *c = it->second.get();
+    if(c->state == Channel::CLOSED && it->second.use_count() == 1 && c->inq.empty() &&
+       std::find(accepted.begin(), accepted.end(), it->first) == accepted.end()) it = chans.erase(it);
+    else ++it;
+  }
 }
 
 int gxdMuxSession::Start(const gxdMuxFrame *first)
@@ -523,6 +541,8 @@ void gxdMuxSession::push_ctrl(uint8_t kind, uint32_t ch, const std::vector<unsig
   gxdMuxFrame f;
   f.kind = kind; f.channel = ch; f.payload = payload;
   ctrl.push_back(std::move(f));
+  // 12/30/2026 (7.5.4): a peer that sends but does not read our replies
+  if(ctrl.size() > gxdMUX_MAX_CTRL_FRAMES) fail_locked("the peer does not read (too many control frames waiting)");
 }
 
 // Under the lock: the next frame to send, encoded onto "out"
@@ -589,7 +609,7 @@ void gxdMuxSession::io()
     if(in.size() > before) {
       progress = true;
       std::lock_guard<std::mutex> g(m);
-      while(in.size() - in_off >= gxWireBlockHeaderSize) {
+      while(!dead && in.size() - in_off >= gxWireBlockHeaderSize) {   // 12/30/2026: stop once the session failed
 	gxBlockHeader gx;
 	gxWireUnpackBlockHeader(in.data() + in_off, gx);   // 11/15/2026 (beta 5): canonical
 	// 12/03/2026: built-in types: MSVC with native types OFF found it ambiguous (C2666)
@@ -623,7 +643,8 @@ void gxdMuxSession::io()
 void gxdMuxSession::handle(gxdMuxFrame &f)
 {
   Rd r(f.payload);
-  Channel *c = get(f.channel);
+  std::shared_ptr<Channel> hold = get(f.channel);
+  Channel *c = hold.get();
   switch(f.kind) {
   case gxdMUX_HELLO: {
     std::string magic = r.str(); uint32_t ver = r.u32();
@@ -642,11 +663,17 @@ void gxdMuxSession::handle(gxdMuxFrame &f)
     std::vector<unsigned char> p;
     if(!r.ok || f.channel == 0) { putstr(p, "bad open"); push_ctrl(gxdMUX_REFUSED, f.channel, p); break; }
     if(c && c->state != Channel::CLOSED) { putstr(p, "channel in use"); push_ctrl(gxdMUX_REFUSED, f.channel, p); break; }
+    // 12/30/2026 (7.5.4): at most gxdMUX_MAX_CHANNELS open at once; closed ones are dropped first
+    if(chans.size() >= gxdMUX_MAX_CHANNELS) prune_closed();
+    size_t open_now = 0;
+    for(auto &e : chans) if(e.second->state != Channel::CLOSED) open_now++;
+    if(open_now >= gxdMUX_MAX_CHANNELS) { putstr(p, "too many channels"); push_ctrl(gxdMUX_REFUSED, f.channel, p); break; }
     std::vector<unsigned char> extra;
     std::string why = "no service";
     bool ok = on_open ? on_open(f.channel, service, name, mode, extra, why) : false;
-    if(!ok) { putstr(p, why); push_ctrl(gxdMUX_REFUSED, f.channel, p); chans.erase(f.channel); break; }
-    std::unique_ptr<Channel> nc(new Channel);
+    // 12/30/2026 (7.5.4): a closed channel of this number stays (a caller may still hold it); prune_closed() drops it
+    if(!ok) { putstr(p, why); push_ctrl(gxdMUX_REFUSED, f.channel, p); break; }
+    std::shared_ptr<Channel> nc(new Channel);
     nc->id = f.channel; nc->service = service; nc->name = name; nc->mode = mode;
     nc->state = Channel::OPEN;
     nc->credit = credit;
@@ -676,6 +703,13 @@ void gxdMuxSession::handle(gxdMuxFrame &f)
       c->state = Channel::CLOSED; c->error = "the peer sent over its credit";
       break;
     }
+    // 12/30/2026 (7.5.4): many tiny frames inside the credit
+    if(c->inq.size() >= gxdMUX_MAX_QUEUED_FRAMES) {
+      std::vector<unsigned char> p; putstr(p, "too many frames");
+      push_ctrl(gxdMUX_ERROR, f.channel, p);
+      c->state = Channel::CLOSED; c->error = "the peer sent too many frames";
+      break;
+    }
     c->in_bytes += f.payload.size();
     c->received_frames++;
     c->inq.push_back(std::move(f));
@@ -686,7 +720,11 @@ void gxdMuxSession::handle(gxdMuxFrame &f)
   case gxdMUX_ACK:
     if(c) {
       uint64_t s = r.u64(), l = r.u64();
-      if(r.ok) { c->ack_seq = s; c->ack_lsn = l; c->inq.push_back(std::move(f)); }
+      if(r.ok) {
+	c->ack_seq = s; c->ack_lsn = l;
+	// 12/30/2026 (7.5.4): ACK frames take no credit: bounded by count
+	if(c->inq.size() < gxdMUX_MAX_QUEUED_FRAMES) c->inq.push_back(std::move(f));
+      }
     }
     break;
   case gxdMUX_ERROR:
@@ -723,11 +761,12 @@ int gxdMuxSession::Open(uint32_t ch, const std::string &service, const std::stri
 {
   std::unique_lock<std::mutex> l(m);
   if(dead) { err = dead_reason; return -1; }
-  Channel *old = get(ch);
+  std::shared_ptr<Channel> old = get(ch);
   if(ch == 0 || (old && old->state != Channel::CLOSED)) { err = "channel in use"; return -1; }
-  std::unique_ptr<Channel> nc(new Channel);
+  std::shared_ptr<Channel> nc(new Channel);
   nc->id = ch; nc->service = service; nc->name = name; nc->mode = mode;
   nc->granted = opt.queue_bytes;
+  std::shared_ptr<Channel> hold = nc;   // 12/30/2026: valid across the wait (see get())
   Channel *c = nc.get();
   chans[ch] = std::move(nc);
   std::vector<unsigned char> p;
@@ -748,7 +787,8 @@ int gxdMuxSession::Send(uint32_t ch, const void *vp, size_t n, uint32_t flags, s
 {
   const unsigned char *p = (const unsigned char *)vp;
   std::unique_lock<std::mutex> l(m);
-  Channel *c = get(ch);
+  std::shared_ptr<Channel> hold = get(ch);   // 12/30/2026: valid across a wait (see get())
+  Channel *c = hold.get();
   if(!c) { err = "no channel"; return -1; }
   size_t off = 0;
   do {
@@ -770,7 +810,8 @@ int gxdMuxSession::Send(uint32_t ch, const void *vp, size_t n, uint32_t flags, s
 int gxdMuxSession::Receive(uint32_t ch, gxdMuxFrame &f, int timeout_ms, std::string &err)
 {
   std::unique_lock<std::mutex> l(m);
-  Channel *c = get(ch);
+  std::shared_ptr<Channel> hold = get(ch);   // 12/30/2026: valid across a wait (see get())
+  Channel *c = hold.get();
   if(!c) { err = "no channel"; return -1; }
   if(!cv.wait_for(l, std::chrono::milliseconds(timeout_ms),
 		  [&] { return !c->inq.empty() || c->state == Channel::CLOSED || dead; }))
@@ -806,6 +847,13 @@ int gxdMuxSession::ReceiveMessage(uint32_t ch, std::vector<unsigned char> &msg, 
     int rc = Receive(ch, f, left, err);
     if(rc != 0) return rc;
     if(f.kind != gxdMUX_DATA) continue;
+    // 12/30/2026 (7.5.4): a message cannot grow without end (credit comes back as frames are taken)
+    if(msg.size() + f.payload.size() > gxdMUX_MAX_MESSAGE) {
+      CloseChannel(ch, "message too large");
+      err = "a message of more than " + std::to_string(gxdMUX_MAX_MESSAGE) + " bytes";
+      msg.clear();
+      return -1;
+    }
     msg.insert(msg.end(), f.payload.begin(), f.payload.end());
     last_seq = f.seq;
     if(f.flags & gxdMUX_LAST) return 0;
@@ -825,7 +873,8 @@ int gxdMuxSession::Ack(uint32_t ch, uint64_t seq, uint64_t lsn)
 void gxdMuxSession::CloseChannel(uint32_t ch, const std::string &why)
 {
   std::lock_guard<std::mutex> g(m);
-  Channel *c = get(ch);
+  std::shared_ptr<Channel> hold = get(ch);   // 12/30/2026: valid across a wait (see get())
+  Channel *c = hold.get();
   if(!c || c->state == Channel::CLOSED) return;
   c->state = Channel::CLOSED;
   c->error = why.empty() ? "closed" : why;
@@ -846,7 +895,8 @@ int gxdMuxSession::AcceptChannel(uint32_t &ch, std::string &service, std::string
   if(accepted.empty()) return -1;
   ch = accepted.front();
   accepted.pop_front();
-  Channel *c = get(ch);
+  std::shared_ptr<Channel> hold = get(ch);   // 12/30/2026: valid across a wait (see get())
+  Channel *c = hold.get();
   if(!c) return 1;
   service = c->service; name = c->name; mode = c->mode;
   return 0;
