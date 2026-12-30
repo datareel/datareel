@@ -62,8 +62,10 @@ TLS and network code). No other problem was found in 6.4.4.
 
 TESTED
 ------
-- Linux (RHEL 10, GCC, OpenSSL 3.5): CMake and makefile builds with 0
-  warnings, examples_database/run_db_tests.sh (39 passed, 0 failed)
+- Linux (RHEL 10, GCC 14, OpenSSL 3.5): the makefile build with 0
+  warnings and the CMake build (one -Wstringop-overflow warning in
+  gxSocket::GetClientInfo(), the same as 6.4.4, a false positive),
+  examples_database/run_db_tests.sh (39 passed, 0 failed)
   and journal/crash_test.sh (50 kill -9 rounds passed).
 - Windows 11, Visual Studio 2026, OpenSSL 3.5.9, x64 and x86: the
   library (USESSL=1) and the TLS examples https_client,

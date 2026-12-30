@@ -34,7 +34,7 @@
 <p>The 12/30/2026 code and security review of 6.4.4 (ASan and UBSan test runs, the clang static analyzer, 19 libFuzzer targets and a read of the TLS and network code). No other problem was found in 6.4.4.</p>
 <h2 id="Tested">Tested</h2>
 <ul>
-<li>Linux (RHEL 10, GCC, OpenSSL 3.5): CMake and makefile builds with 0 warnings, examples_database/run_db_tests.sh (39 passed, 0 failed) and journal/crash_test.sh (50 kill -9 rounds passed).</li>
+<li>Linux (RHEL 10, GCC 14, OpenSSL 3.5): the makefile build with 0 warnings and the CMake build (one -Wstringop-overflow warning in gxSocket::GetClientInfo(), the same as 6.4.4, a false positive), examples_database/run_db_tests.sh (39 passed, 0 failed) and journal/crash_test.sh (50 kill -9 rounds passed).</li>
 <li>Windows 11, Visual Studio 2026, OpenSSL 3.5.9, x64 and x86: the library (USESSL=1) and the TLS examples https_client, ssl_verify_cert and ssl_server build with no errors and no new warnings in gxssl.cpp. A test program that calls RequireVerifyCert() with no CA file verifies datareel.com and www.google.com (6.4.4 refused datareel.com), and still refuses a wrong host name, a self-signed certificate and an expired certificate.</li>
 <li>Windows 11, Visual Studio 2026, Schannel, x64 and x86: the release libraries (winslib, USESSL=0) build and link the https_client example.</li>
 </ul>
