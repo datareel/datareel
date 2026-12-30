@@ -38,6 +38,7 @@ int main(int argc, char **argv)
     uint32_t s = (uint32_t)h[12] | ((uint32_t)h[13] << 8) | ((uint32_t)h[14] << 16) | ((uint32_t)h[15] << 24);
     salts.insert(s);
   }
+  delete j; // 12/30/2026 (6.4.5): the parent never opened it (LeakSanitizer reported it; 7.5 fixed this 12/04)
   printf("%d children, %zu distinct salts, %d errors\n", N, salts.size(), bad);
   printf("%s journal salts\n", (salts.size() == (size_t)N && !bad) ? "PASS" : "FAIL");
   return (salts.size() == (size_t)N && !bad) ? 0 : 1;

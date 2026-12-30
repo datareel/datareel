@@ -6,7 +6,7 @@
 // C++ Compiler Used: MSVC, GCC
 // Produced By: DataReel Software Development Team
 // File Creation Date: 10/17/2001
-// Date Last Modified: 11/16/2026
+// Date Last Modified: 12/30/2026
 // Copyright (c) 2001-2026 DataReel Software Development
 // ----------------------------------------------------------- // 
 // ------------- Program Description and Details ------------- // 
@@ -104,6 +104,23 @@ static int gxssl_is_ip_literal(const char *h)
     else return 0;
   }
   return parts == 4;
+}
+#endif
+
+#if defined (__USE_GX_SSL_EXTENSIONS__)
+// 12/30/2026 (6.4.5): the system certificate store. On Windows,
+// SSL_CTX_set_default_verify_paths() is OpenSSL's own certs folder,
+// which is usually empty, not the Windows store, so a check with no CA
+// list refused every server with a public certificate. OpenSSL 3.2 and
+// later read the Windows store ("org.openssl.winstore:"), as DataReel
+// 7.5 does. Returns 1 if the default paths were set.
+static int gxssl_system_store(SSL_CTX *ctx)
+{
+  int rv = SSL_CTX_set_default_verify_paths(ctx);
+#if (defined (__WIN32__) || defined (_WIN32)) && OPENSSL_VERSION_NUMBER >= 0x30200000L
+  SSL_CTX_load_verify_store(ctx, "org.openssl.winstore:");
+#endif
+  return rv;
 }
 #endif
 
@@ -1361,7 +1378,8 @@ SSL_CTX *gxSSL::InitCTX()
   }
   else if(verify_cert) {
     // 10/25/2026: Use the system trust store when no CA list is set
-    SSL_CTX_set_default_verify_paths(ctx);
+    // 12/30/2026 (6.4.5): on Windows, the Windows store too
+    gxssl_system_store(ctx);
   }
 
 #if (OPENSSL_VERSION_NUMBER < 0x00905100L)
@@ -1677,7 +1695,7 @@ int gxSSL::SetDefaultCAPaths()
 // Call after InitCTX(). Returns 0 if successful.
 {
   if(is_ctx_null()) return ssl_error;
-  if(SSL_CTX_set_default_verify_paths(ctx) != 1) {
+  if(gxssl_system_store(ctx) != 1) { // 12/30/2026 (6.4.5): Windows store too
     return ssl_error = gxSSL_CALIST_ERROR;
   }
   return ssl_error = gxSSL_NO_ERROR;
